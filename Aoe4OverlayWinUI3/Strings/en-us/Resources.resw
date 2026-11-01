@@ -363,6 +363,12 @@
   <data name="GamesList_Civ_TughlaqDynasty" xml:space="preserve">
     <value>Tughlaq Dynasty</value>
   </data>
+  <data name="GamesList_Civ_Vikings" xml:space="preserve">
+    <value>Vikings</value>
+  </data>
+  <data name="GamesList_Civ_Scots" xml:space="preserve">
+    <value>Scots</value>
+  </data>
   <data name="GamesList_Map_Altai" xml:space="preserve">
     <value>Altai</value>
   </data>

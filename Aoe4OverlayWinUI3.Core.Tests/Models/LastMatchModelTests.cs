@@ -155,6 +155,16 @@ public class LastMatchModelTests
         Assert.Equal("ms-appx:///Assets/Civs/Holy Roman Empire.webp", player.CivIconPath);
     }
 
+    [Theory]
+    [InlineData("vikings", "Vikings")]
+    [InlineData("scots", "Scots")]
+    public void CivIconPath_ShouldResolveNewCivilizationAssets(string civilization, string assetName)
+    {
+        var player = new LastMatchPlayer { Civilization = civilization };
+
+        Assert.Equal($"ms-appx:///Assets/Civs/{assetName}.webp", player.CivIconPath);
+    }
+
     // CivIconPath：缺失文明时使用 unknown
     [Fact]
     public void CivIconPath_ShouldUseUnknownForMissingCivilization()
