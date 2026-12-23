@@ -365,5 +365,8 @@ FodyWeavers.xsd
 # JetBrains Rider
 .idea/
 
+# Visual Studio Code
+.vscode/
+
 # Claude AI
 .claude/
