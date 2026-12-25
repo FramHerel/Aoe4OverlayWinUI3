@@ -93,6 +93,40 @@ public class Aoe4ApiServiceTests
         Assert.Null(await service.GetPlayerAsync("Alice"));
     }
 
+    // 数字 ID 查询只有明确返回 404 才能回退，避免误绑定同名玩家。
+    [Theory]
+    [InlineData("500")]
+    [InlineData("429")]
+    [InlineData("network")]
+    [InlineData("timeout")]
+    [InlineData("invalid-json")]
+    [InlineData("null")]
+    public async Task GetPlayerAsync_NumericIdFailure_DoesNotSearchByName(string failure)
+    {
+        var requests = new List<string>();
+        using var client = CreateClient(request =>
+        {
+            requests.Add(request.RequestUri!.AbsoluteUri);
+            return failure switch
+            {
+                "500" => new HttpResponseMessage(HttpStatusCode.InternalServerError),
+                "429" => new HttpResponseMessage(HttpStatusCode.TooManyRequests),
+                "network" => throw new HttpRequestException(),
+                "timeout" => throw new TaskCanceledException(),
+                _ => new HttpResponseMessage(HttpStatusCode.OK)
+                {
+                    Content = new StringContent(failure, Encoding.UTF8, "application/json")
+                }
+            };
+        });
+        var service = new Aoe4ApiService(client);
+
+        var player = await service.GetPlayerAsync("1001");
+
+        Assert.Null(player);
+        Assert.Equal($"{BaseUrl}players/1001", Assert.Single(requests));
+    }
+
     // 场景：比赛历史接口失败时，服务应抛出异常而不是返回空列表，
     // 让 GamesList 页面能区分“请求失败”与“确实没有比赛”。
     [Fact]

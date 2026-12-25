@@ -32,25 +32,9 @@ public class Aoe4ApiService:IAoe4ApiService
             return null;
         }
 
-        try
-        {
-            // 优先通过 ID 获取玩家信息
-            if (long.TryParse(query, out _))
-            {
-                var playerById = await GetPlayerByIdAsync(query);
-
-                if (playerById != null)
-                {
-                    return playerById;
-                }
-            }
-            return await GetPlayerByNameAsync(query);
-        }
-        catch (Exception)
-        {
-            // 其他未知错误
-            return null;
-        }
+        return long.TryParse(query, out _)
+            ? await GetPlayerByIdOrNameAsync(query)
+            : await GetPlayerByNameAsync(query);
     }
 
     // 通过 Name 获取玩家信息
@@ -75,18 +59,17 @@ public class Aoe4ApiService:IAoe4ApiService
         }
     }
 
-    // 通过 profile ID 获取玩家信息
-    private async Task<Player?> GetPlayerByIdAsync(string query)
+    // 数字输入优先按 ID 查询，仅在 ID 不存在时按名称搜索。
+    private async Task<Player?> GetPlayerByIdOrNameAsync(string query)
     {
         try
         {
             // 请求 profile ID 的 API
             using var response = await _httpClient.GetAsync($"players/{query}");
 
-            // 如果是 404 返回 null，触发 GetPlayerByNameAsync
             if (response.StatusCode == System.Net.HttpStatusCode.NotFound)
             {
-                return null;
+                return await GetPlayerByNameAsync(query);
             }
 
             // 确保其他非成功状态码抛出异常
