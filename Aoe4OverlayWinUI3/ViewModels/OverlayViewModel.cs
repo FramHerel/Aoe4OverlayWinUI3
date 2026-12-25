@@ -13,11 +13,7 @@ public partial class OverlayViewModel : ObservableRecipient, IDisposable
     private readonly IAoe4ApiService _aoe4ApiService;
     private readonly ILocalSettingsService _localSettingsService;
 
-    // 此取消令牌的生命周期与当前 ViewModel 实例一致。
-    // 覆盖层窗口关闭时取消令牌，使尚未完成的最近对局请求尽快结束，
-    // 避免已关闭窗口对应的 ViewModel 被异步请求继续持有。
-    private readonly CancellationTokenSource _disposeCancellationTokenSource = new();
-    private readonly CancellationToken _disposeCancellationToken;
+    private CancellationTokenSource? _activeRefresh;
 
     private DispatcherQueueTimer? _refreshTimer;
     private string? _targetProfileId;
@@ -44,7 +40,6 @@ public partial class OverlayViewModel : ObservableRecipient, IDisposable
     {
         _aoe4ApiService = aoe4ApiService;
         _localSettingsService = localSettingsService;
-        _disposeCancellationToken = _disposeCancellationTokenSource.Token;
 
         // 定时器
         SetupTimer();
@@ -59,7 +54,13 @@ public partial class OverlayViewModel : ObservableRecipient, IDisposable
                 return;
             }
 
-            _targetProfileId = m.Value.ProfileId.ToString();
+            var profileId = m.Value.ProfileId.ToString();
+            if (_targetProfileId != profileId)
+            {
+                _targetProfileId = profileId;
+                CurrentMatch = null;
+            }
+
             _ = RefreshDataAsync();
             _refreshTimer?.Start();
         });
@@ -69,19 +70,19 @@ public partial class OverlayViewModel : ObservableRecipient, IDisposable
 
     private async Task InitializeOverlayAsync()
     {
-        _targetProfileId = await _localSettingsService.ReadSettingAsync<string>("SavedProfileId");
+        var profileId = await _localSettingsService.ReadSettingAsync<string>("SavedProfileId");
 
-        // 读取本地设置期间窗口可能已经关闭。
-        // 此处再次检查，防止异步初始化完成后继续请求数据并启动旧实例的定时器。
-        if (_disposeCancellationToken.IsCancellationRequested)
+        // 读取期间可能已经收到玩家切换消息，优先使用消息中的玩家。
+        if (_isDisposed || _targetProfileId != null)
         {
             return;
         }
 
-        if (!string.IsNullOrEmpty(_targetProfileId))
+        if (!string.IsNullOrEmpty(profileId))
         {
-            await RefreshDataAsync();
+            _targetProfileId = profileId;
             _refreshTimer?.Start();
+            await RefreshDataAsync();
         }
         else
         {
@@ -102,37 +103,45 @@ public partial class OverlayViewModel : ObservableRecipient, IDisposable
     // 实际异步刷新逻辑仍封装在返回 Task 的 RefreshDataAsync 中。
     private async void OnRefreshTimerTick(DispatcherQueueTimer sender, object args)
     {
-        await RefreshDataAsync();
+        if (_activeRefresh == null)
+        {
+            await RefreshDataAsync();
+        }
     }
 
     private async Task RefreshDataAsync()
     {
-        // ViewModel 释放后不再发起新的网络请求。
-        if (_disposeCancellationToken.IsCancellationRequested)
+        var profileId = _targetProfileId;
+        if (_isDisposed || string.IsNullOrEmpty(profileId))
         {
             return;
         }
 
+        // 先接管刷新状态，再取消旧请求，避免旧请求同步结束时关闭新请求的加载提示。
+        using var refresh = new CancellationTokenSource();
+        var previous = _activeRefresh;
+        _activeRefresh = refresh;
+        previous?.Cancel();
         IsLoading = true;
         try
         {
-            if (string.IsNullOrEmpty(_targetProfileId))
-            {
-                return;
-            }
-
-            // 将生命周期取消令牌传入 API：窗口关闭时可以取消正在进行的 HTTP 请求。
-            var match = await _aoe4ApiService.GetLastMatchAsync(_targetProfileId, _disposeCancellationToken);
-
-            // 请求结束前窗口可能已经关闭；此时丢弃返回结果，避免更新已释放实例的 UI 状态。
-            if (match != null && !_disposeCancellationToken.IsCancellationRequested)
+            var match = await _aoe4ApiService.GetLastMatchAsync(profileId, refresh.Token);
+            if (match != null && !refresh.IsCancellationRequested)
             {
                 CurrentMatch = match;
             }
         }
+        catch (OperationCanceledException) when (refresh.IsCancellationRequested)
+        {
+            // 切换玩家或关闭窗口时主动取消。
+        }
         finally
         {
-            IsLoading = false;
+            if (_activeRefresh == refresh)
+            {
+                _activeRefresh = null;
+                IsLoading = false;
+            }
         }
     }
 
@@ -147,7 +156,7 @@ public partial class OverlayViewModel : ObservableRecipient, IDisposable
         _isDisposed = true;
 
         // 首先取消异步操作，阻止初始化和刷新流程在窗口关闭后继续工作。
-        _disposeCancellationTokenSource.Cancel();
+        _activeRefresh?.Cancel();
 
         // StrongReferenceMessenger 会强引用接收者，必须显式注销，
         // 否则每次重新打开覆盖层创建的旧 ViewModel 都无法被垃圾回收。
@@ -161,8 +170,6 @@ public partial class OverlayViewModel : ObservableRecipient, IDisposable
             _refreshTimer = null;
         }
 
-        // 释放取消令牌持有的内部资源；此类没有终结器，因此通知 GC 无需终结处理。
-        _disposeCancellationTokenSource.Dispose();
         GC.SuppressFinalize(this);
     }
 
