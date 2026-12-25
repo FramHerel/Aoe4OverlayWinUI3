@@ -202,9 +202,13 @@ public partial class SettingsViewModel : ObservableRecipient, IRecipient<Overlay
 
     private bool CanSearchPlayer() => !IsLoading;
 
+    public event EventHandler? SearchSucceeded;
+
     // 搜索玩家信息
     [RelayCommand(CanExecute = nameof(CanSearchPlayer))]
-    private async Task SearchPlayerAsync()
+    private Task SearchPlayerAsync() => SearchAndBindAsync(showSuccess: true);
+
+    private async Task SearchAndBindAsync(bool showSuccess)
     {
         HasSearchError = false;
         var query = SearchQuery?.Trim();
@@ -231,6 +235,10 @@ public partial class SettingsViewModel : ObservableRecipient, IRecipient<Overlay
             HasSavedProfile = true;
             AccountDescription = $"{result.Name} · ID {result.ProfileId}";
             StrongReferenceMessenger.Default.Send(new PlayerChangedMessage(result));
+            if (showSuccess)
+            {
+                SearchSucceeded?.Invoke(this, EventArgs.Empty);
+            }
         }
         catch (OperationCanceledException)
         {
@@ -325,7 +333,7 @@ public partial class SettingsViewModel : ObservableRecipient, IRecipient<Overlay
             // 即使自动查询失败，也保留本地已绑定的 ID。
             AccountDescription = $"ID {savedId}";
             SearchQuery = savedId;
-            await SearchPlayerCommand.ExecuteAsync(null); // 自动搜索期间禁用重复提交
+            await SearchAndBindAsync(showSuccess: false);
         }
     }
 

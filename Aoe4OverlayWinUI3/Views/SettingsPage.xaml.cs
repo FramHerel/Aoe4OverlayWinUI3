@@ -22,6 +22,7 @@ public sealed partial class SettingsPage : Page
     private readonly IOverlayService _overlayService;
     private readonly DispatcherQueueTimer _hotkeyTimeoutTimer;
     private readonly DispatcherQueueTimer _hotkeyReleaseTimer;
+    private readonly DispatcherQueueTimer _searchSuccessTimer;
 
     // 本次录制是否收到过按键按下、是否收到过非修饰键按下
     private bool _hotkeyAnyKeyDown;
@@ -38,6 +39,11 @@ public sealed partial class SettingsPage : Page
         _overlayService = App.GetService<IOverlayService>();
         InitializeComponent();
 
+        _searchSuccessTimer = DispatcherQueue.CreateTimer();
+        _searchSuccessTimer.Interval = TimeSpan.FromSeconds(2);
+        _searchSuccessTimer.IsRepeating = false;
+        _searchSuccessTimer.Tick += (_, _) => HideSearchSuccess();
+
         _hotkeyTimeoutTimer = DispatcherQueue.CreateTimer();
         _hotkeyTimeoutTimer.Interval = HotkeyRecordingTimeout;
         _hotkeyTimeoutTimer.IsRepeating = false;
@@ -53,6 +59,7 @@ public sealed partial class SettingsPage : Page
     {
         base.OnNavigatedTo(e);
         ViewModel.PropertyChanged += OnViewModelPropertyChanged;
+        ViewModel.SearchSucceeded += OnSearchSucceeded;
         App.MainWindow.Activated += OnMainWindowActivated;
     }
 
@@ -62,12 +69,32 @@ public sealed partial class SettingsPage : Page
         _ = EndHotkeyRecordingAsync(SettingsViewModel.HotkeyErrorReason.NoKey);
         App.MainWindow.Activated -= OnMainWindowActivated;
         ViewModel.PropertyChanged -= OnViewModelPropertyChanged;
+        ViewModel.SearchSucceeded -= OnSearchSucceeded;
+        HideSearchSuccess();
         base.OnNavigatedFrom(e);
     }
 
-    // 录制状态开始/结束时同步计时器
+    private void OnSearchSucceeded(object? sender, EventArgs e)
+    {
+        SearchSuccessIcon.Visibility = Visibility.Visible;
+        _searchSuccessTimer.Start();
+    }
+
+    private void HideSearchSuccess()
+    {
+        _searchSuccessTimer.Stop();
+        SearchSuccessIcon.Visibility = Visibility.Collapsed;
+    }
+
     private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
+        if (e.PropertyName == nameof(SettingsViewModel.SearchQuery) ||
+            (e.PropertyName == nameof(SettingsViewModel.IsLoading) && ViewModel.IsLoading))
+        {
+            HideSearchSuccess();
+        }
+
+        // 录制状态开始/结束时同步计时器
         if (e.PropertyName != nameof(SettingsViewModel.IsListeningForHotkey))
         {
             return;

@@ -53,36 +53,44 @@
                         </toolkit:SettingsExpander.HeaderIcon>
                         <Grid Width="276" ColumnSpacing="8">
                             <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="20" />
                                 <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="Auto" />
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="Auto" />
                                 <RowDefinition Height="Auto" />
                             </Grid.RowDefinitions>
+                            <ProgressRing
+                                Width="20"
+                                Height="20"
+                                IsActive="{x:Bind ViewModel.IsLoading, Mode=OneWay}" />
+                            <FontIcon
+                                x:Name="SearchSuccessIcon"
+                                x:Uid="Settings_Account_SearchSuccess"
+                                AutomationProperties.LiveSetting="Polite"
+                                FontFamily="{StaticResource SymbolThemeFontFamily}"
+                                FontSize="18"
+                                Foreground="{ThemeResource SystemFillColorSuccessBrush}"
+                                Glyph="&#xE73E;"
+                                Visibility="Collapsed" />
                             <TextBox
                                 x:Uid="Settings_Account_Query"
+                                Grid.Column="1"
                                 IsReadOnly="{x:Bind ViewModel.IsLoading, Mode=OneWay}"
                                 Text="{x:Bind ViewModel.SearchQuery, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
                             <Button
                                 x:Uid="Settings_Account_Search"
-                                Grid.Column="1"
+                                Grid.Column="2"
                                 VerticalAlignment="Center"
                                 Command="{x:Bind ViewModel.SearchPlayerCommand}"
                                 Style="{StaticResource AccentButtonStyle}">
                                 <FontIcon FontFamily="{StaticResource SymbolThemeFontFamily}" Glyph="&#xE721;" />
                             </Button>
-                            <ProgressRing
-                                x:Name="accountSearchProgressRing"
-                                Grid.Column="2"
-                                Width="20"
-                                Height="20"
-                                VerticalAlignment="Center"
-                                IsActive="{x:Bind ViewModel.IsLoading, Mode=OneWay}" />
                             <Grid
                                 Grid.Row="1"
-                                Grid.ColumnSpan="3"
+                                Grid.Column="1"
+                                Grid.ColumnSpan="2"
                                 Margin="0,4,0,0"
                                 ColumnSpacing="4"
                                 Visibility="{x:Bind ViewModel.HasSearchError, Mode=OneWay}">

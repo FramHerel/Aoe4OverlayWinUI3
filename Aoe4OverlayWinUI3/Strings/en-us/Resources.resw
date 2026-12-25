@@ -201,6 +201,9 @@
   <data name="Settings_Account_SettingsCard.Header" xml:space="preserve">
     <value>Search</value>
   </data>
+  <data name="Settings_Account_SearchSuccess.AutomationProperties.Name" xml:space="preserve">
+    <value>Player linked successfully</value>
+  </data>
   <data name="Settings_Account_Search.AutomationProperties.Name" xml:space="preserve">
     <value>Search</value>
   </data>
