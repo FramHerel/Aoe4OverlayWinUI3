@@ -15,6 +15,7 @@ public class GameMatchModelTests
         var game = JsonSerializer.Deserialize<GameMatch>(json);
 
         Assert.NotNull(game);
+        Assert.NotNull(game.Teams);
         Assert.Equal(123456789, game.GameId);
         Assert.Equal("Altai", game.Map);
         Assert.Equal("rm_2v2", game.Kind);
@@ -24,11 +25,15 @@ public class GameMatchModelTests
         Assert.Equal(1, game.StartedAt.Day);
         Assert.Equal(2, game.Teams.Count);
         Assert.Equal(2, game.Teams[0].Count);
-        Assert.Equal(1001, game.Teams[0][0].Player.ProfileId);
-        Assert.Equal("Alice", game.Teams[0][0].Player.Name);
-        Assert.Equal("win", game.Teams[0][0].Player.Result);
-        Assert.Equal("english", game.Teams[0][0].Player.Civilization);
-        Assert.Equal("loss", game.Teams[1][0].Player.Result);
+        var alice = game.Teams[0][0].Player;
+        var opponent = game.Teams[1][0].Player;
+        Assert.NotNull(alice);
+        Assert.NotNull(opponent);
+        Assert.Equal(1001, alice.ProfileId);
+        Assert.Equal("Alice", alice.Name);
+        Assert.Equal("win", alice.Result);
+        Assert.Equal("english", alice.Civilization);
+        Assert.Equal("loss", opponent.Result);
     }
 
     // 可空字段缺失时不影响反序列化
@@ -40,6 +45,7 @@ public class GameMatchModelTests
         var game = JsonSerializer.Deserialize<GameMatch>(json);
 
         Assert.NotNull(game);
+        Assert.NotNull(game.Teams);
         Assert.Null(game.Duration);
         Assert.Empty(game.Teams);
     }

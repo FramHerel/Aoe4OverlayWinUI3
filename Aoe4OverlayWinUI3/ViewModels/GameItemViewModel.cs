@@ -1,4 +1,6 @@
-﻿using Aoe4OverlayWinUI3.Core.Models;
+﻿using System.Diagnostics.CodeAnalysis;
+
+using Aoe4OverlayWinUI3.Core.Models;
 using Aoe4OverlayWinUI3.Helpers;
 
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -47,10 +49,10 @@ public partial class GameItemViewModel : ObservableObject
         StartTime = gameMatch.StartedAt.ToLocalTime().ToString("g");
 
         // 从对局数据中找到当前玩家的信息
-        var currentPlayer = gameMatch.Teams
+        var currentPlayer = (gameMatch.Teams ?? [])
             .SelectMany(t => t)         // 展平所有玩家
             .Select(pw => pw.Player)    // 解包 PlayerWrapper
-            .FirstOrDefault(p => p.ProfileId.ToString() == currentProfileId.ToString());
+            .FirstOrDefault(p => p != null && p.ProfileId.ToString() == currentProfileId.ToString());
 
         // 根据当前玩家的信息初始化展示属性
         Initialize(gameMatch, currentPlayer);
@@ -58,7 +60,8 @@ public partial class GameItemViewModel : ObservableObject
     }
 
     // 根据当前玩家的信息初始化展示属性
-    private void Initialize(GameMatch gameMatch, PlayerDetails currentPlayer)
+    [MemberNotNull(nameof(Result), nameof(Civilization), nameof(Duration))]
+    private void Initialize(GameMatch gameMatch, PlayerDetails? currentPlayer)
     {
         // 提取并预处理展示数据
         // 胜负先用 API 原始值判断（true=胜、false=负、其余为未知），再翻译成显示文本

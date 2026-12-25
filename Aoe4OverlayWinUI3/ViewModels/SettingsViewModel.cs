@@ -115,7 +115,7 @@ public partial class SettingsViewModel : ObservableRecipient, IRecipient<Overlay
     public ElementTheme[] Themes { get; } = Enum.GetValues<ElementTheme>();
 
     //  切换主题的命令
-    public ICommand SwitchThemeCommand
+    public ICommand? SwitchThemeCommand
     {
         get;
     }

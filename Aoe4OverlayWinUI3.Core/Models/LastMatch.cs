@@ -13,13 +13,13 @@ public class LastMatch
     }
 
     [JsonPropertyName("map")]
-    public string Map
+    public string? Map
     {
         get; set;
     }
 
     [JsonPropertyName("kind")]
-    public string Kind
+    public string? Kind
     {
         get; set;
     }
@@ -30,13 +30,13 @@ public class LastMatch
         get; set;
     }
     [JsonPropertyName("server")]
-    public string Server
+    public string? Server
     {
         get; set;
     }
 
     [JsonPropertyName("teams")]
-    public List<List<LastMatchPlayer>> Teams
+    public List<List<LastMatchPlayer>>? Teams
     {
         get; set;
     }
@@ -45,7 +45,7 @@ public class LastMatch
 public class LastMatchPlayer
 {
     [JsonPropertyName("name")]
-    public string Name
+    public string? Name
     {
         get; set;
     }
@@ -57,7 +57,7 @@ public class LastMatchPlayer
     }
 
     [JsonPropertyName("civilization")]
-    public string Civilization
+    public string? Civilization
     {
         get; set;
     }
@@ -75,13 +75,13 @@ public class LastMatchPlayer
     }
 
     [JsonPropertyName("country")]
-    public string Country
+    public string? Country
     {
         get; set;
     }
 
     [JsonPropertyName("modes")]
-    public Dictionary<string, ModeDetail> Modes
+    public Dictionary<string, ModeDetail>? Modes
     {
         get; set;
     }
@@ -163,7 +163,7 @@ public class ModeDetail
     }
 
     [JsonPropertyName("rank_level")]
-    public string RankLevel
+    public string? RankLevel
     {
         get; set;
     }

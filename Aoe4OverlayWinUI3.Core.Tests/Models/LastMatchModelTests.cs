@@ -19,6 +19,7 @@ public class LastMatchModelTests
         Assert.Equal("Lipany", match.Map);
         Assert.Equal("rm_1v1", match.Kind);
         Assert.Equal("EU", match.Server);
+        Assert.NotNull(match.Teams);
         Assert.Equal(2, match.Teams.Count);
         Assert.Single(match.Teams[0]);
 

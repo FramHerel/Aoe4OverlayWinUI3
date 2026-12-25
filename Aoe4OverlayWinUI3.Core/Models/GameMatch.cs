@@ -9,7 +9,7 @@ namespace Aoe4OverlayWinUI3.Core.Models;
 public class GamesResponse
 {
     [JsonPropertyName("games")]
-    public List<GameMatch> Games
+    public List<GameMatch>? Games
     {
         get; set;
     }
@@ -25,13 +25,13 @@ public class GameMatch
     }
 
     [JsonPropertyName("map")]
-    public string Map
+    public string? Map
     {
         get; set;
     }
 
     [JsonPropertyName("kind")]
-    public string Kind
+    public string? Kind
     {
         get; set;
     }// rm_solo 或者 rm_2v2...
@@ -50,7 +50,7 @@ public class GameMatch
 
     // 对局中的玩家信息
     [JsonPropertyName("teams")]
-    public List<List<PlayerWrapper>> Teams
+    public List<List<PlayerWrapper>>? Teams
     {
         get; set;
     }
@@ -59,7 +59,7 @@ public class GameMatch
 public class PlayerWrapper
 {
     [JsonPropertyName("player")]
-    public PlayerDetails Player
+    public PlayerDetails? Player
     {
         get; set;
     }
@@ -75,19 +75,19 @@ public class PlayerDetails
     }
 
     [JsonPropertyName("name")]
-    public string Name
+    public string? Name
     {
         get; set;
     }
 
     [JsonPropertyName("result")]
-    public string Result
+    public string? Result
     {
         get; set;
     } // "win" 或 "loss"
 
     [JsonPropertyName("civilization")]
-    public string Civilization
+    public string? Civilization
     {
         get; set;
     }

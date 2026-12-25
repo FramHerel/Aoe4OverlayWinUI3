@@ -195,6 +195,7 @@ public class Aoe4ApiServiceTests
 
         // ActiveStats 应指向 rm_1v1 的 gold，而不是 rm_2v2 的 silver。
         Assert.NotNull(result);
+        Assert.NotNull(result.Teams);
         var player = result.Teams[0][0];
         Assert.Equal("gold", player.ActiveStats?.RankLevel);
     }

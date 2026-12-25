@@ -29,7 +29,7 @@ public class OverlayService : IOverlayService
 
     private readonly IServiceProvider _serviceProvider;
     private readonly SemaphoreSlim _saveLock = new(1, 1);
-    private OverlayWindow _overlayWindow;
+    private OverlayWindow? _overlayWindow;
 
     // 退出流程可能被重复触发，用该标记保证资源只释放一次
     private bool _isShutDown;
