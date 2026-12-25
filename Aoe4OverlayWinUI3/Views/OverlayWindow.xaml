@@ -38,7 +38,7 @@
                         Width="30"
                         Height="20"
                         VerticalAlignment="Center"
-                        Source="{x:Bind CivIconPath, Mode=OneWay}" />
+                        Source="{x:Bind CivIconPath}" />
 
                     <TextBlock
                         Grid.Column="1"
@@ -47,7 +47,7 @@
                         VerticalAlignment="Center"
                         FontSize="12"
                         Foreground="#80FFFFFF"
-                        Text="{x:Bind CountryDisplayName, Mode=OneWay}"
+                        Text="{x:Bind CountryDisplayName}"
                         TextAlignment="Center" />
 
                     <TextBlock
@@ -56,7 +56,7 @@
                         VerticalAlignment="Center"
                         FontSize="14"
                         Foreground="White"
-                        Text="{x:Bind DisplayName, Mode=OneWay}"
+                        Text="{x:Bind DisplayName}"
                         TextTrimming="CharacterEllipsis" />
 
                     <TextBlock
@@ -65,7 +65,7 @@
                         FontSize="14"
                         FontWeight="SemiBold"
                         Foreground="Orange"
-                        Text="{x:Bind Rating, Mode=OneWay}" />
+                        Text="{x:Bind Rating}" />
 
                     <!--  MMR：Rating 为赛季天梯分，此处额外展示匹配分，用颜色区分  -->
                     <TextBlock
@@ -74,7 +74,7 @@
                         VerticalAlignment="Center"
                         FontSize="14"
                         Foreground="#B3FFFFFF"
-                        Text="{x:Bind Mmr, Mode=OneWay}" />
+                        Text="{x:Bind Mmr}" />
                 </Grid>
             </DataTemplate>
         </Grid.Resources>
