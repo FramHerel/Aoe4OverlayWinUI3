@@ -1,0 +1,242 @@
+using Aoe4OverlayWinUI3.Contracts.Services;
+using Aoe4OverlayWinUI3.Core.Contracts.Services;
+using Aoe4OverlayWinUI3.Core.Models;
+using Aoe4OverlayWinUI3.Messages;
+using Aoe4OverlayWinUI3.ViewModels;
+using CommunityToolkit.Mvvm.Messaging;
+using Microsoft.UI.Dispatching;
+
+namespace Aoe4OverlayWinUI3.Core.Tests.ViewModels;
+
+// 同一测试类内串行执行，避免共享的消息总线和战绩缓存影响其他用例。
+public sealed class PlayerBindingTests : IDisposable
+{
+    private readonly SavedProfile _settings = new();
+    private readonly TestApi _api = new();
+
+    private void Bind(long? id)
+    {
+        _settings.Id = id?.ToString();
+        var player = id.HasValue ? new Player { ProfileId = id.Value } : null;
+        StrongReferenceMessenger.Default.Send(new PlayerChangedMessage(player));
+    }
+
+    public void Dispose() => Bind(null);
+
+    [Fact]
+    public async Task History_ReusesCacheOnlyForSamePlayer()
+    {
+        var requests = new List<string>();
+        _api.History = (id, _) =>
+        {
+            requests.Add(id);
+            return Task.FromResult<List<GameMatch>>([new() { Duration = id == "1" ? 1 : 2 }]);
+        };
+
+        await new GamesListViewModel(_api, _settings).LoadDataAsync(useCache: true);
+        var page = new GamesListViewModel(_api, _settings);
+        await page.LoadDataAsync(useCache: true);
+        Assert.Equal("0:01", Assert.Single(page.Games).Duration);
+        Assert.Single(requests);
+        Bind(2);
+        await page.LoadDataAsync(useCache: true);
+        Assert.Equal("0:02", Assert.Single(page.Games).Duration);
+        Bind(null);
+        await page.LoadDataAsync(useCache: true);
+        Assert.Empty(page.Games);
+        Bind(2);
+        await page.LoadDataAsync(useCache: true);
+        Assert.Equal(["1", "2", "2"], requests);
+    }
+
+    [Fact]
+    public async Task History_LateResponseCannotReplaceNewPlayersCache()
+    {
+        var old = new TaskCompletionSource<List<GameMatch>>();
+        _api.History = (_, _) => old.Task;
+        var pending = new GamesListViewModel(_api, _settings).LoadDataAsync();
+        Bind(2);
+        _api.History = (_, _) => Task.FromResult<List<GameMatch>>([new() { Duration = 80 }]);
+        await new GamesListViewModel(_api, _settings).LoadDataAsync();
+        old.SetResult([]);
+        await pending;
+
+        _api.History = (_, _) => throw new InvalidOperationException("应复用新玩家缓存");
+        var page = new GamesListViewModel(_api, _settings);
+        await page.LoadDataAsync(useCache: true);
+        Assert.Equal("1:20", Assert.Single(page.Games).Duration);
+    }
+
+    [Fact]
+    public async Task History_LeavingPageCancelsSilentlyButTimeoutShowsError()
+    {
+        var response = new TaskCompletionSource<List<GameMatch>>();
+        _api.History = (_, ct) => response.Task.WaitAsync(ct);
+        var page = new GamesListViewModel(_api, _settings);
+        var pending = page.LoadDataAsync();
+        page.OnNavigatedFrom();
+        await pending.WaitAsync(TimeSpan.FromSeconds(3));
+        Assert.False(page.IsLoading);
+        Assert.False(page.HasLoadError);
+
+        _api.History = (_, _) => throw new TaskCanceledException();
+        await page.LoadDataAsync();
+        Assert.True(page.HasLoadError);
+    }
+
+    [Fact]
+    public async Task Profile_UnbindingIgnoresLatePlayerResponse()
+    {
+        var profile = new ProfileViewModel(_api, _settings);
+        try
+        {
+            var pending = profile.OnNavigatedTo();
+            Bind(null);
+            _api.Profile.SetResult(new Player { ProfileId = 1 });
+            await pending;
+            Assert.Null(profile.Player);
+            Assert.True(profile.ShowNoAccount);
+            Assert.False(profile.HasLoadError);
+            Assert.False(profile.IsLoading);
+        }
+        finally
+        {
+            StrongReferenceMessenger.Default.UnregisterAll(profile);
+        }
+    }
+
+    [Fact]
+    public void Overlay_LateSettingsReadCannotOverridePlayerChange()
+    {
+        var saved = new TaskCompletionSource<string?>();
+        _settings.PendingRead = saved.Task;
+        var requests = new List<string>();
+        _api.Match = (id, _) =>
+        {
+            requests.Add(id);
+            return Task.FromResult<LastMatch?>(null);
+        };
+        using var overlay = new OverlayViewModel(_api, _settings);
+        Bind(2);
+        saved.SetResult("1");
+        Assert.Equal("2", Assert.Single(requests));
+    }
+
+    [Fact]
+    public void Overlay_DisposeCancelsPendingRefreshAndUnsubscribes()
+    {
+        var pending = new TaskCompletionSource<LastMatch?>();
+        var requests = new List<CancellationToken>();
+        _api.Match = (_, ct) =>
+        {
+            requests.Add(ct);
+            return pending.Task;
+        };
+        using var overlay = new OverlayViewModel(_api, _settings);
+        var timer = Assert.IsType<DispatcherQueueTimer>(DispatcherQueue.LastTimer);
+        overlay.Dispose();
+        pending.SetResult(new LastMatch());
+        Bind(2);
+        Assert.True(Assert.Single(requests).IsCancellationRequested);
+        Assert.False(timer.IsRunning);
+        Assert.Null(overlay.CurrentMatch);
+        Assert.False(StrongReferenceMessenger.Default.IsRegistered<PlayerChangedMessage>(overlay));
+    }
+
+    [Fact]
+    public void Overlay_SwitchingBackToSameIdRejectsEarlierRequests()
+    {
+        var first = new TaskCompletionSource<LastMatch?>();
+        var second = new TaskCompletionSource<LastMatch?>();
+        var latest = new TaskCompletionSource<LastMatch?>();
+        _api.Match = (_, _) => first.Task;
+        using var overlay = new OverlayViewModel(_api, _settings);
+        _api.Match = (_, _) => second.Task;
+        Bind(2);
+        _api.Match = (_, _) => latest.Task;
+        Bind(1);
+
+        first.SetResult(new LastMatch { GameId = 10 });
+        Assert.Null(overlay.CurrentMatch);
+        Assert.True(overlay.IsLoading);
+        latest.SetResult(new LastMatch { GameId = 30 });
+        second.SetException(new HttpRequestException());
+        Assert.Equal(30, overlay.CurrentMatch?.GameId);
+        Assert.Empty(overlay.StatusMessage);
+        Assert.False(overlay.IsLoading);
+    }
+
+    [Fact]
+    public void Overlay_RefreshFailureKeepsMatchUntilRecoveryOrNoMatch()
+    {
+        _api.Match = (_, _) => throw new HttpRequestException();
+        using var overlay = new OverlayViewModel(_api, _settings);
+        var timer = Assert.IsType<DispatcherQueueTimer>(DispatcherQueue.LastTimer);
+        Assert.Equal("Overlay_LoadFailed", overlay.StatusMessage);
+        var match = new LastMatch { GameId = 10 };
+        _api.Match = (_, _) => Task.FromResult<LastMatch?>(match);
+        timer.Fire();
+        Assert.Empty(overlay.StatusMessage);
+        _api.Match = (_, _) => throw new TaskCanceledException();
+        timer.Fire();
+        Assert.Same(match, overlay.CurrentMatch);
+        Assert.Equal("Overlay_Stale", overlay.StatusMessage);
+        _api.Match = (_, _) => Task.FromResult<LastMatch?>(null);
+        timer.Fire();
+        Assert.Null(overlay.CurrentMatch);
+        Assert.Equal("Overlay_NoMatch", overlay.StatusMessage);
+    }
+
+    [Fact]
+    public void Overlay_SkipsOverlappingTicksAndStopsWhenUnbound()
+    {
+        var pending = new TaskCompletionSource<LastMatch?>();
+        var calls = 0;
+        CancellationToken token = default;
+        _api.Match = (_, ct) =>
+        {
+            calls++;
+            token = ct;
+            return pending.Task;
+        };
+        using var overlay = new OverlayViewModel(_api, _settings);
+        var timer = Assert.IsType<DispatcherQueueTimer>(DispatcherQueue.LastTimer);
+        timer.Fire();
+        Assert.Equal(1, calls);
+        Bind(null);
+        Assert.True(token.IsCancellationRequested);
+        Assert.False(timer.IsRunning);
+        pending.SetResult(new LastMatch());
+        Assert.Null(overlay.CurrentMatch);
+        Assert.Equal("Overlay_Unbound", overlay.StatusMessage);
+        Bind(2);
+        Assert.True(timer.IsRunning);
+        Assert.Equal(2, calls);
+    }
+
+    private sealed class SavedProfile : ILocalSettingsService
+    {
+        public string? Id { get; set; } = "1";
+        public Task<string?>? PendingRead { get; set; }
+
+        public Task<T?> ReadSettingAsync<T>(string key)
+        {
+            Assert.Equal("SavedProfileId", key);
+            return (Task<T?>)(object)(PendingRead ?? Task.FromResult(Id));
+        }
+        public Task SaveSettingAsync<T>(string key, T value) => throw new NotSupportedException();
+        public Task RemoveSettingAsync(string key) => throw new NotSupportedException();
+    }
+
+    private sealed class TestApi : IAoe4ApiService
+    {
+        public TaskCompletionSource<Player?> Profile { get; } = new();
+        public Func<string, CancellationToken, Task<List<GameMatch>>> History { get; set; } = null!;
+        public Func<string, CancellationToken, Task<LastMatch?>> Match { get; set; } = null!;
+
+        public Task<Player?> GetPlayerAsync(string profileId, CancellationToken ct) => Profile.Task;
+        public Task<Player?> SearchPlayerAsync(string query, CancellationToken ct) => throw new NotSupportedException();
+        public Task<List<GameMatch>> GetMatchHistoryAsync(string profileId, int limit, CancellationToken ct) => History(profileId, ct);
+        public Task<LastMatch?> GetLastMatchAsync(string profileId, CancellationToken ct) => Match(profileId, ct);
+    }
+}

@@ -11,6 +11,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
     <PackageReference Include="coverlet.collector" Version="6.0.4" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
     <PackageReference Include="xunit" Version="2.9.3" />
@@ -19,6 +20,19 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Aoe4OverlayWinUI3.Core\Aoe4OverlayWinUI3.Core.csproj" />
+  </ItemGroup>
+
+  <!-- 直接测试应用的 ViewModel，避免在离线测试中启动 WinUI 窗口。 -->
+  <ItemGroup>
+    <Compile Include="..\Aoe4OverlayWinUI3\ViewModels\GameItemViewModel.cs" Link="App\%(Filename)%(Extension)" />
+    <Compile Include="..\Aoe4OverlayWinUI3\ViewModels\GamesListViewModel.cs" Link="App\%(Filename)%(Extension)" />
+    <Compile Include="..\Aoe4OverlayWinUI3\ViewModels\OverlayViewModel.cs" Link="App\%(Filename)%(Extension)" />
+    <Compile Include="..\Aoe4OverlayWinUI3\ViewModels\ProfileViewModel.cs" Link="App\%(Filename)%(Extension)" />
+    <Compile Include="..\Aoe4OverlayWinUI3\Contracts\Services\ILocalSettingsService.cs" Link="App\%(Filename)%(Extension)" />
+    <Compile Include="..\Aoe4OverlayWinUI3\Contracts\ViewModels\INavigationAware.cs" Link="App\%(Filename)%(Extension)" />
+    <Compile Include="..\Aoe4OverlayWinUI3\Messages\PlayerChangedMessage.cs" Link="App\%(Filename)%(Extension)" />
+    <Compile Include="..\Aoe4OverlayWinUI3\Helpers\GameContentLocalizer.cs" Link="App\%(Filename)%(Extension)" />
+    <Compile Include="..\Aoe4OverlayWinUI3\Helpers\ResourceExtensions.cs" Link="App\%(Filename)%(Extension)" />
   </ItemGroup>
 
   <ItemGroup>
