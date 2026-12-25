@@ -180,6 +180,12 @@
   <data name="Settings_Account_Header.Text" xml:space="preserve">
     <value>帐户</value>
   </data>
+  <data name="Settings_Account_Unbind.Content" xml:space="preserve">
+    <value>解除绑定</value>
+  </data>
+  <data name="Settings_Account_UnbindFailed" xml:space="preserve">
+    <value>解除绑定失败，请重试</value>
+  </data>
   <data name="Settings_Account_Unbound" xml:space="preserve">
     <value>尚未绑定玩家</value>
   </data>

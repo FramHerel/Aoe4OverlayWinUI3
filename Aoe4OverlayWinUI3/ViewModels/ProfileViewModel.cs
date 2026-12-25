@@ -12,6 +12,7 @@ public partial class ProfileViewModel : ObservableRecipient
     // 依赖的服务
     private readonly IAoe4ApiService _aoe4ApiService;
     private readonly ILocalSettingsService _localSettingsService;
+    private int _bindingVersion;
 
     // 加载情况
     [ObservableProperty]
@@ -47,7 +48,9 @@ public partial class ProfileViewModel : ObservableRecipient
         // 注册消息接收器，监听 PlayerChangedMessage
         StrongReferenceMessenger.Default.Register<PlayerChangedMessage>(this, (r, m) =>
         {
-            this.Player = m.Value;
+            _bindingVersion++;
+            IsLoading = false;
+            Player = m.Value;
             // 同步空状态：收到非空玩家消息说明刚绑定成功，视为已绑定账户
             HasSavedProfile = m.Value != null;
         });
@@ -59,26 +62,38 @@ public partial class ProfileViewModel : ObservableRecipient
         // 如果已经有数据了，就不重复加载
         if (Player != null) return;
 
+        var version = _bindingVersion;
         var savedId = await _localSettingsService.ReadSettingAsync<string>("SavedProfileId");
+        if (version != _bindingVersion)
+        {
+            return;
+        }
         // 同步空状态：有保存的 ID 才认为已绑定账户
         HasSavedProfile = !string.IsNullOrWhiteSpace(savedId);
         if (!string.IsNullOrWhiteSpace(savedId))
         {
-            await FetchDataAsync(savedId);
+            await FetchDataAsync(savedId, version);
         }
     }
 
     // 从 API 获取数据的方法
-    private async Task FetchDataAsync(string id)
+    private async Task FetchDataAsync(string id, int version)
     {
         IsLoading = true;
         try
         {
-            Player = await _aoe4ApiService.GetPlayerAsync(id);
+            var player = await _aoe4ApiService.GetPlayerAsync(id);
+            if (version == _bindingVersion)
+            {
+                Player = player;
+            }
         }
         finally
         {
-            IsLoading = false;
+            if (version == _bindingVersion)
+            {
+                IsLoading = false;
+            }
         }
     }
 }

@@ -75,6 +75,10 @@ public partial class SettingsViewModel : ObservableRecipient, IRecipient<Overlay
     [ObservableProperty]
     public partial string AccountDescription { get; set; } = "Settings_Account_Unbound".GetLocalized();
 
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(UnbindPlayerCommand))]
+    public partial bool HasSavedProfile { get; set; }
+
     // 获取到的玩家信息
     [ObservableProperty]
     public partial Player? Player
@@ -85,6 +89,8 @@ public partial class SettingsViewModel : ObservableRecipient, IRecipient<Overlay
 
     // 加载状态
     [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(UnbindPlayerCommand))]
+    [NotifyCanExecuteChangedFor(nameof(SearchPlayerCommand))]
     public partial bool IsLoading
     {
         get;
@@ -194,8 +200,10 @@ public partial class SettingsViewModel : ObservableRecipient, IRecipient<Overlay
     }
 
 
+    private bool CanSearchPlayer() => !IsLoading;
+
     // 搜索玩家信息
-    [RelayCommand]
+    [RelayCommand(CanExecute = nameof(CanSearchPlayer))]
     private async Task SearchPlayerAsync()
     {
         HasSearchError = false;
@@ -220,6 +228,7 @@ public partial class SettingsViewModel : ObservableRecipient, IRecipient<Overlay
 
             await _localSettingsService.SaveSettingAsync("SavedProfileId", result.ProfileId.ToString());
             Player = result;
+            HasSavedProfile = true;
             AccountDescription = $"{result.Name} · ID {result.ProfileId}";
             StrongReferenceMessenger.Default.Send(new PlayerChangedMessage(result));
         }
@@ -247,7 +256,33 @@ public partial class SettingsViewModel : ObservableRecipient, IRecipient<Overlay
         HasSearchError = true;
     }
 
-    // TODO: 增加一个清除按钮，清除当前玩家信息和保存的 ProfileId
+    private bool CanUnbindPlayer() => HasSavedProfile && !IsLoading;
+
+    [RelayCommand(CanExecute = nameof(CanUnbindPlayer))]
+    private async Task UnbindPlayerAsync()
+    {
+        IsLoading = true;
+        try
+        {
+            await _localSettingsService.RemoveSettingAsync("SavedProfileId");
+        }
+        catch (Exception)
+        {
+            ShowSearchError("Settings_Account_UnbindFailed");
+            return;
+        }
+        finally
+        {
+            IsLoading = false;
+        }
+
+        HasSavedProfile = false;
+        Player = null;
+        SearchQuery = string.Empty;
+        HasSearchError = false;
+        AccountDescription = "Settings_Account_Unbound".GetLocalized();
+        StrongReferenceMessenger.Default.Send(new PlayerChangedMessage(Value: null));
+    }
 
     public void Receive(OverlayStatusChangedMessage message)
     {
@@ -284,14 +319,9 @@ public partial class SettingsViewModel : ObservableRecipient, IRecipient<Overlay
     private async Task LoadSavedIdAsync()
     {
         var savedId = await _localSettingsService.ReadSettingAsync<string>("SavedProfileId");
-        if (!string.IsNullOrEmpty(savedId))
+        if (!string.IsNullOrEmpty(savedId) && !IsLoading && Player == null)
         {
-            // 如果当前玩家信息已经是保存的 ID，则不需要再次搜索
-            if (Player != null && Player.ProfileId.ToString() == savedId)
-            {
-                SearchQuery = savedId;
-                return;
-            }
+            HasSavedProfile = true;
             // 即使自动查询失败，也保留本地已绑定的 ID。
             AccountDescription = $"ID {savedId}";
             SearchQuery = savedId;

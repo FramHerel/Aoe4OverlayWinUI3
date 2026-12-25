@@ -68,6 +68,24 @@ public class LocalSettingsService : ILocalSettingsService
         return default;
     }
 
+    public async Task RemoveSettingAsync(string key)
+    {
+        if (RuntimeHelper.IsMSIX)
+        {
+            ApplicationData.Current.LocalSettings.Values.Remove(key);
+            return;
+        }
+
+        await InitializeAsync();
+        if (_settings.ContainsKey(key))
+        {
+            var updated = new Dictionary<string, object>(_settings);
+            updated.Remove(key);
+            await Task.Run(() => _fileService.Save(_applicationDataFolder, _localsettingsFile, updated));
+            _settings.Remove(key);
+        }
+    }
+
     public async Task SaveSettingAsync<T>(string key, T value)
     {
         if (RuntimeHelper.IsMSIX)

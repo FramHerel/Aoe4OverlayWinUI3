@@ -106,7 +106,11 @@
                         <toolkit:SettingsExpander.Items>
                             <toolkit:SettingsCard
                                 x:Uid="Settings_Account_Current"
-                                Description="{x:Bind ViewModel.AccountDescription, Mode=OneWay}" />
+                                Description="{x:Bind ViewModel.AccountDescription, Mode=OneWay}">
+                                <Button
+                                    x:Uid="Settings_Account_Unbind"
+                                    Command="{x:Bind ViewModel.UnbindPlayerCommand}" />
+                            </toolkit:SettingsCard>
                         </toolkit:SettingsExpander.Items>
                     </toolkit:SettingsExpander>
                     <!--  Overlay  -->

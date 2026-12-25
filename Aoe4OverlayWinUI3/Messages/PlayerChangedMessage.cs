@@ -2,4 +2,5 @@
 
 namespace Aoe4OverlayWinUI3.Messages;
 
-public record PlayerChangedMessage(Player Value);
+// null 表示已解除本地绑定。
+public record PlayerChangedMessage(Player? Value);

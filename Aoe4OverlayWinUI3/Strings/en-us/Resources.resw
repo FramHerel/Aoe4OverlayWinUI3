@@ -180,6 +180,12 @@
   <data name="Settings_Account_Header.Text" xml:space="preserve">
     <value>Account</value>
   </data>
+  <data name="Settings_Account_Unbind.Content" xml:space="preserve">
+    <value>Unlink</value>
+  </data>
+  <data name="Settings_Account_UnbindFailed" xml:space="preserve">
+    <value>Couldn’t unlink the player. Try again.</value>
+  </data>
   <data name="Settings_Account_Unbound" xml:space="preserve">
     <value>No player linked</value>
   </data>

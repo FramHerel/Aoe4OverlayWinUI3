@@ -4,9 +4,11 @@ using Aoe4OverlayWinUI3.Contracts.Services;
 using Aoe4OverlayWinUI3.Contracts.ViewModels;
 using Aoe4OverlayWinUI3.Core.Contracts.Services;
 using Aoe4OverlayWinUI3.Core.Models;
+using Aoe4OverlayWinUI3.Messages;
 
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using CommunityToolkit.Mvvm.Messaging;
 using Microsoft.UI.Xaml;
 
 namespace Aoe4OverlayWinUI3.ViewModels;
@@ -25,6 +27,7 @@ public partial class GamesListViewModel : ObservableRecipient, INavigationAware
     // 缓存最近一次 API 返回的对局数据，切页回来看缓存，不空跑 API
     private static List<GameMatch>? _cachedMatches;
     private static string? _cachedProfileId;
+    private static int _bindingVersion;
     private string? _displayedProfileId;
     // 最小刷新间隔：10 秒内不允许发起第二次请求
     private static readonly TimeSpan MinRefreshInterval = TimeSpan.FromSeconds(10);
@@ -51,6 +54,21 @@ public partial class GamesListViewModel : ObservableRecipient, INavigationAware
     public partial bool HasLoadError
     {
         get; set;
+    }
+
+    // 缓存跨页面实例共享，只注册一次，避免强引用临时页面实例。
+    static GamesListViewModel()
+    {
+        StrongReferenceMessenger.Default.Register<PlayerChangedMessage>(typeof(GamesListViewModel), static (_, message) =>
+        {
+            if (message.Value == null)
+            {
+                _bindingVersion++;
+                _cachedProfileId = null;
+                _cachedMatches = null;
+                _lastRefreshTime = DateTime.MinValue;
+            }
+        });
     }
 
     public GamesListViewModel(IAoe4ApiService aoe4ApiService, ILocalSettingsService localSettingsService)
@@ -127,7 +145,12 @@ public partial class GamesListViewModel : ObservableRecipient, INavigationAware
     public async Task LoadDataAsync(bool useCache = false)
     {
         // 从本地设置中读取保存的 profileId
+        var version = _bindingVersion;
         var profileId = await _localSettingsService.ReadSettingAsync<string>("SavedProfileId");
+        if (version != _bindingVersion)
+        {
+            return;
+        }
         if (_cachedProfileId != profileId)
         {
             // 跨页面共享的缓存和刷新间隔只对同一玩家有效。
@@ -161,7 +184,7 @@ public partial class GamesListViewModel : ObservableRecipient, INavigationAware
                 // TODO: 请求限制暂时固定为 50，后续可以改成可配置的参数
                 matches = (await _aoe4ApiService.GetMatchHistoryAsync(profileId, 50)).ToList();
                 // 切换玩家后，旧请求不能覆盖新玩家的缓存。
-                if (_cachedProfileId != profileId)
+                if (version != _bindingVersion || _cachedProfileId != profileId)
                 {
                     return;
                 }
@@ -184,7 +207,7 @@ public partial class GamesListViewModel : ObservableRecipient, INavigationAware
         {
             // 请求失败：保留 _cachedMatches 与 Games 上次结果，只提示错误并提供重试
             System.Diagnostics.Debug.WriteLine($"加载对局失败: {ex.Message}");
-            if (_cachedProfileId == profileId)
+            if (version == _bindingVersion && _cachedProfileId == profileId)
             {
                 HasLoadError = true;
             }

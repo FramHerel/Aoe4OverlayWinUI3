@@ -17,6 +17,7 @@ public partial class OverlayViewModel : ObservableRecipient, IDisposable
 
     private DispatcherQueueTimer? _refreshTimer;
     private string? _targetProfileId;
+    private bool _receivedPlayerChange;
 
     // Dispose 可能被不同的关闭路径重复调用，此标记用于保证清理逻辑只执行一次。
     private bool _isDisposed;
@@ -54,6 +55,17 @@ public partial class OverlayViewModel : ObservableRecipient, IDisposable
                 return;
             }
 
+            _receivedPlayerChange = true;
+            if (m.Value == null)
+            {
+                _targetProfileId = null;
+                _refreshTimer?.Stop();
+                _activeRefresh?.Cancel();
+                IsLoading = false;
+                CurrentMatch = null;
+                return;
+            }
+
             var profileId = m.Value.ProfileId.ToString();
             if (_targetProfileId != profileId)
             {
@@ -73,7 +85,7 @@ public partial class OverlayViewModel : ObservableRecipient, IDisposable
         var profileId = await _localSettingsService.ReadSettingAsync<string>("SavedProfileId");
 
         // 读取期间可能已经收到玩家切换消息，优先使用消息中的玩家。
-        if (_isDisposed || _targetProfileId != null)
+        if (_isDisposed || _receivedPlayerChange)
         {
             return;
         }
