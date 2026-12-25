@@ -24,6 +24,8 @@ public partial class GamesListViewModel : ObservableRecipient, INavigationAware
     private static DateTime _lastRefreshTime = DateTime.MinValue;
     // 缓存最近一次 API 返回的对局数据，切页回来看缓存，不空跑 API
     private static List<GameMatch>? _cachedMatches;
+    private static string? _cachedProfileId;
+    private string? _displayedProfileId;
     // 最小刷新间隔：10 秒内不允许发起第二次请求
     private static readonly TimeSpan MinRefreshInterval = TimeSpan.FromSeconds(10);
     // 自动刷新间隔：每 60 秒触发一次定时器 tick
@@ -67,29 +69,7 @@ public partial class GamesListViewModel : ObservableRecipient, INavigationAware
     {
         // 进入页面时启动自动刷新定时器
         _autoRefreshTimer.Start();
-
-        var profileId = await _localSettingsService.ReadSettingAsync<string>("SavedProfileId");
-        HasSavedProfile = !string.IsNullOrEmpty(profileId);
-        if (string.IsNullOrEmpty(profileId))
-        {
-            // 未绑定账户时无内容可加载，清除上一次残留的错误提示
-            HasLoadError = false;
-            return;
-        }
-
-        // 缓存未过期时直接恢复，不请求 API
-        if (_cachedMatches != null && !CanRefresh())
-        {
-            Games.Clear();
-            foreach (var match in _cachedMatches)
-            {
-                Games.Add(new GameItemViewModel(match, profileId));
-            }
-            return;
-        }
-
-        // 无缓存或已过期，重新加载
-        await LoadDataAsync();
+        await LoadDataAsync(useCache: true);
     }
 
     public void OnNavigatedFrom()
@@ -144,10 +124,25 @@ public partial class GamesListViewModel : ObservableRecipient, INavigationAware
         return (DateTime.UtcNow - _lastRefreshTime) >= MinRefreshInterval;
     }
 
-    public async Task LoadDataAsync()
+    public async Task LoadDataAsync(bool useCache = false)
     {
         // 从本地设置中读取保存的 profileId
         var profileId = await _localSettingsService.ReadSettingAsync<string>("SavedProfileId");
+        if (_cachedProfileId != profileId)
+        {
+            // 跨页面共享的缓存和刷新间隔只对同一玩家有效。
+            _cachedProfileId = profileId;
+            _cachedMatches = null;
+            _lastRefreshTime = DateTime.MinValue;
+        }
+
+        if (_displayedProfileId != profileId)
+        {
+            _displayedProfileId = profileId;
+            Games.Clear();
+            HasLoadError = false;
+        }
+
         HasSavedProfile = !string.IsNullOrEmpty(profileId);
         // 如果没有绑定帐户，显示空状态提示，不进入加载流程
         if (string.IsNullOrEmpty(profileId))
@@ -160,13 +155,21 @@ public partial class GamesListViewModel : ObservableRecipient, INavigationAware
         IsLoading = true;
         try
         {
-            // 调用 API 获取数据
-            // TODO: 请求限制暂时固定为 50，后续可以改成可配置的参数
-            var matches = (await _aoe4ApiService.GetMatchHistoryAsync(profileId, 50)).ToList();
+            var matches = _cachedMatches;
+            if (!useCache || matches == null || CanRefresh())
+            {
+                // TODO: 请求限制暂时固定为 50，后续可以改成可配置的参数
+                matches = (await _aoe4ApiService.GetMatchHistoryAsync(profileId, 50)).ToList();
+                // 切换玩家后，旧请求不能覆盖新玩家的缓存。
+                if (_cachedProfileId != profileId)
+                {
+                    return;
+                }
 
-            // 请求成功：更新缓存、刷新时间戳并清除错误状态
-            _cachedMatches = matches;
-            _lastRefreshTime = DateTime.UtcNow;
+                _cachedMatches = matches;
+                _lastRefreshTime = DateTime.UtcNow;
+            }
+
             HasLoadError = false;
 
             // 转换并填充集合（此时空列表代表确实没有对局）
@@ -181,7 +184,10 @@ public partial class GamesListViewModel : ObservableRecipient, INavigationAware
         {
             // 请求失败：保留 _cachedMatches 与 Games 上次结果，只提示错误并提供重试
             System.Diagnostics.Debug.WriteLine($"加载对局失败: {ex.Message}");
-            HasLoadError = true;
+            if (_cachedProfileId == profileId)
+            {
+                HasLoadError = true;
+            }
         }
         finally
         {
