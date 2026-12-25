@@ -61,6 +61,7 @@ public sealed partial class SettingsPage : Page
         ViewModel.PropertyChanged += OnViewModelPropertyChanged;
         ViewModel.SearchSucceeded += OnSearchSucceeded;
         App.MainWindow.Activated += OnMainWindowActivated;
+        ViewModel.LoadSavedIdCommand.Execute(null);
     }
 
     protected override void OnNavigatedFrom(NavigationEventArgs e)
@@ -70,6 +71,8 @@ public sealed partial class SettingsPage : Page
         App.MainWindow.Activated -= OnMainWindowActivated;
         ViewModel.PropertyChanged -= OnViewModelPropertyChanged;
         ViewModel.SearchSucceeded -= OnSearchSucceeded;
+        ViewModel.SearchPlayerCommand.Cancel();
+        ViewModel.LoadSavedIdCommand.Cancel();
         HideSearchSuccess();
         base.OnNavigatedFrom(e);
     }

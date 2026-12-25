@@ -162,7 +162,6 @@ public partial class SettingsViewModel : ObservableRecipient, IRecipient<Overlay
 
         _aoe4ApiService = aoe4ApiService;
         _localSettingsService = localSettingsService;
-        _ = LoadSavedIdAsync();
     }
 
     // 监听 ElementTheme 属性变化，自动调用主题切换服务
@@ -206,9 +205,9 @@ public partial class SettingsViewModel : ObservableRecipient, IRecipient<Overlay
 
     // 搜索玩家信息
     [RelayCommand(CanExecute = nameof(CanSearchPlayer))]
-    private Task SearchPlayerAsync() => SearchAndBindAsync(showSuccess: true);
+    private Task SearchPlayerAsync(CancellationToken ct) => SearchAndBindAsync(true, ct);
 
-    private async Task SearchAndBindAsync(bool showSuccess)
+    private async Task SearchAndBindAsync(bool showSuccess, CancellationToken ct)
     {
         HasSearchError = false;
         var query = SearchQuery?.Trim();
@@ -223,7 +222,8 @@ public partial class SettingsViewModel : ObservableRecipient, IRecipient<Overlay
         IsLoading = true;
         try
         {
-            var result = await _aoe4ApiService.SearchPlayerAsync(query);
+            var result = await _aoe4ApiService.SearchPlayerAsync(query, ct);
+            ct.ThrowIfCancellationRequested();
             if (result == null)
             {
                 ShowSearchError("Settings_Search_NotFound");
@@ -235,10 +235,14 @@ public partial class SettingsViewModel : ObservableRecipient, IRecipient<Overlay
             HasSavedProfile = true;
             AccountDescription = $"{result.Name} · ID {result.ProfileId}";
             StrongReferenceMessenger.Default.Send(new PlayerChangedMessage(result));
-            if (showSuccess)
+            if (showSuccess && !ct.IsCancellationRequested)
             {
                 SearchSucceeded?.Invoke(this, EventArgs.Empty);
             }
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested)
+        {
+            // 离开设置页时主动取消搜索，不提示超时。
         }
         catch (OperationCanceledException)
         {
@@ -324,16 +328,38 @@ public partial class SettingsViewModel : ObservableRecipient, IRecipient<Overlay
     }
 
     // 加载保存的 ProfileId，并自动搜索更新玩家信息
-    private async Task LoadSavedIdAsync()
+    [RelayCommand]
+    private async Task LoadSavedIdAsync(CancellationToken ct)
     {
-        var savedId = await _localSettingsService.ReadSettingAsync<string>("SavedProfileId");
-        if (!string.IsNullOrEmpty(savedId) && !IsLoading && Player == null)
+        if (Player != null || IsLoading || HasSearchError)
+        {
+            return;
+        }
+
+        string? savedId;
+        try
+        {
+            savedId = await _localSettingsService.ReadSettingAsync<string>("SavedProfileId");
+        }
+        catch (Exception)
+        {
+            if (!ct.IsCancellationRequested)
+            {
+                ShowSearchError("Settings_Search_Failed");
+            }
+            return;
+        }
+
+        if (!ct.IsCancellationRequested && !string.IsNullOrEmpty(savedId) && !IsLoading && Player == null)
         {
             HasSavedProfile = true;
             // 即使自动查询失败，也保留本地已绑定的 ID。
             AccountDescription = $"ID {savedId}";
-            SearchQuery = savedId;
-            await SearchAndBindAsync(showSuccess: false);
+            if (string.IsNullOrEmpty(SearchQuery) || SearchQuery == savedId)
+            {
+                SearchQuery = savedId;
+                await SearchAndBindAsync(false, ct);
+            }
         }
     }
 

@@ -24,22 +24,13 @@ public class Aoe4ApiService:IAoe4ApiService
     }
 
     // 获取玩家信息
-    public async Task<Player?> GetPlayerAsync(string query)
-    {
-        try
-        {
-            return await SearchPlayerAsync(query);
-        }
-        catch (Exception ex)
-        {
-            System.Diagnostics.Debug.WriteLine($"GetPlayerAsync Error: {ex.Message}");
-            return null;
-        }
-    }
+    public Task<Player?> GetPlayerAsync(string query, CancellationToken ct = default)
+        => SearchPlayerAsync(query, ct);
 
     // 数字输入优先按 ID 查询，仅在 ID 不存在时按名称搜索。
-    public async Task<Player?> SearchPlayerAsync(string query)
+    public async Task<Player?> SearchPlayerAsync(string query, CancellationToken ct = default)
     {
+        ct.ThrowIfCancellationRequested();
         if (string.IsNullOrWhiteSpace(query))
         {
             return null;
@@ -47,15 +38,16 @@ public class Aoe4ApiService:IAoe4ApiService
 
         if (long.TryParse(query, out _))
         {
-            using var response = await _httpClient.GetAsync($"players/{query}");
+            using var response = await _httpClient.GetAsync($"players/{query}", ct);
             if (response.StatusCode != System.Net.HttpStatusCode.NotFound)
             {
                 response.EnsureSuccessStatusCode();
-                return await response.Content.ReadFromJsonAsync<Player>() ?? throw new JsonException();
+                return await response.Content.ReadFromJsonAsync<Player>(ct) ?? throw new JsonException();
             }
         }
 
-        var result = await _httpClient.GetFromJsonAsync<PlayerSearchResponse>($"players/search?query={Uri.EscapeDataString(query)}");
+        ct.ThrowIfCancellationRequested();
+        var result = await _httpClient.GetFromJsonAsync<PlayerSearchResponse>($"players/search?query={Uri.EscapeDataString(query)}", ct);
         var players = result?.Players ?? throw new JsonException();
         return players.FirstOrDefault();
     }
@@ -63,20 +55,21 @@ public class Aoe4ApiService:IAoe4ApiService
     // 获取玩家比赛历史 GamesList 页
     // 注意：请求失败（网络异常、非 2xx 状态码、JSON 解析失败）时直接抛出异常，
     // 由调用方区分“请求失败”与“确实没有比赛”（后者返回空列表）
-    public async Task<List<GameMatch>> GetMatchHistoryAsync(string profileId, int limit)
+    public async Task<List<GameMatch>> GetMatchHistoryAsync(string profileId, int limit, CancellationToken ct = default)
     {
+        ct.ThrowIfCancellationRequested();
         // 请求玩家比赛历史的 API
         var url = $"{BaseUrl}players/{profileId}/games?limit={limit}";
         // 解析 JSON 响应
-        var response = await _httpClient.GetFromJsonAsync<GamesResponse>(url);
+        var response = await _httpClient.GetFromJsonAsync<GamesResponse>(url, ct);
 
-        // 返回数据，如果为 null 则返回空列表，防止 ViewModel 报错
-        return response?.Games ?? new List<GameMatch>();
+        return response?.Games ?? throw new JsonException("Missing games list.");
     }
 
     // 获取 LastMatch 的数据，也即 Overlay 上的数据
     public async Task<LastMatch?> GetLastMatchAsync(string profileId, CancellationToken ct = default)
     {
+        ct.ThrowIfCancellationRequested();
         if (string.IsNullOrEmpty(profileId)) return null;
         using var response = await _httpClient.GetAsync($"players/{profileId}/games/last", ct);
         if (response.StatusCode is System.Net.HttpStatusCode.NotFound or System.Net.HttpStatusCode.NoContent)

@@ -285,6 +285,9 @@
   <data name="GamesList_NoAccount_Description.Text" xml:space="preserve">
     <value>Bind your account in Settings to view match history.</value>
   </data>
+  <data name="Profile_LoadFailed.Text" xml:space="preserve">
+    <value>Couldn’t load the player profile. Reopen this page to try again.</value>
+  </data>
   <data name="Profile_NoAccount_Title.Text" xml:space="preserve">
     <value>No account bound</value>
   </data>

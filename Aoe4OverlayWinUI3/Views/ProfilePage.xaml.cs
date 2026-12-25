@@ -23,4 +23,10 @@ public sealed partial class ProfilePage : Page
         base.OnNavigatedTo(e);
         await ViewModel.OnNavigatedTo();
     }
+
+    protected override void OnNavigatedFrom(NavigationEventArgs e)
+    {
+        ViewModel.CancelLoad();
+        base.OnNavigatedFrom(e);
+    }
 }

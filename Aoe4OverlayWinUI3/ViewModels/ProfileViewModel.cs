@@ -12,7 +12,11 @@ public partial class ProfileViewModel : ObservableRecipient
     // 依赖的服务
     private readonly IAoe4ApiService _aoe4ApiService;
     private readonly ILocalSettingsService _localSettingsService;
-    private int _bindingVersion;
+    private CancellationTokenSource? _activeLoad;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowNoAccount))]
+    public partial bool HasLoadError { get; set; }
 
     // 加载情况
     [ObservableProperty]
@@ -33,11 +37,14 @@ public partial class ProfileViewModel : ObservableRecipient
     // 是否已绑定账户（存在保存的 ProfileId）
     // 驱动资料页的空状态显示：未绑定时显示"尚未绑定账户"提示
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowNoAccount))]
     public partial bool HasSavedProfile
     {
         get;
         set;
     }
+
+    public bool ShowNoAccount => !HasSavedProfile && !HasLoadError;
 
     // 构造函数
     public ProfileViewModel(IAoe4ApiService aoe4ApiService, ILocalSettingsService localSettingsService)
@@ -48,8 +55,8 @@ public partial class ProfileViewModel : ObservableRecipient
         // 注册消息接收器，监听 PlayerChangedMessage
         StrongReferenceMessenger.Default.Register<PlayerChangedMessage>(this, (r, m) =>
         {
-            _bindingVersion++;
-            IsLoading = false;
+            CancelLoad();
+            HasLoadError = false;
             Player = m.Value;
             // 同步空状态：收到非空玩家消息说明刚绑定成功，视为已绑定账户
             HasSavedProfile = m.Value != null;
@@ -62,38 +69,47 @@ public partial class ProfileViewModel : ObservableRecipient
         // 如果已经有数据了，就不重复加载
         if (Player != null) return;
 
-        var version = _bindingVersion;
-        var savedId = await _localSettingsService.ReadSettingAsync<string>("SavedProfileId");
-        if (version != _bindingVersion)
-        {
-            return;
-        }
-        // 同步空状态：有保存的 ID 才认为已绑定账户
-        HasSavedProfile = !string.IsNullOrWhiteSpace(savedId);
-        if (!string.IsNullOrWhiteSpace(savedId))
-        {
-            await FetchDataAsync(savedId, version);
-        }
-    }
-
-    // 从 API 获取数据的方法
-    private async Task FetchDataAsync(string id, int version)
-    {
-        IsLoading = true;
+        CancelLoad();
+        using var load = new CancellationTokenSource();
+        _activeLoad = load;
+        HasLoadError = false;
         try
         {
-            var player = await _aoe4ApiService.GetPlayerAsync(id);
-            if (version == _bindingVersion)
+            var savedId = await _localSettingsService.ReadSettingAsync<string>("SavedProfileId");
+            load.Token.ThrowIfCancellationRequested();
+            HasSavedProfile = !string.IsNullOrWhiteSpace(savedId);
+            if (string.IsNullOrWhiteSpace(savedId))
             {
-                Player = player;
+                return;
             }
+
+            IsLoading = true;
+            var player = await _aoe4ApiService.GetPlayerAsync(savedId, load.Token);
+            load.Token.ThrowIfCancellationRequested();
+            Player = player;
+            HasLoadError = player == null;
+        }
+        catch (Exception) when (load.IsCancellationRequested)
+        {
+            // 切页或切换玩家后忽略旧请求。
+        }
+        catch (Exception)
+        {
+            HasLoadError = true;
         }
         finally
         {
-            if (version == _bindingVersion)
+            if (_activeLoad == load)
             {
+                _activeLoad = null;
                 IsLoading = false;
             }
         }
+    }
+
+    public void CancelLoad()
+    {
+        _activeLoad?.Cancel();
+        IsLoading = false;
     }
 }

@@ -28,6 +28,7 @@ public partial class GamesListViewModel : ObservableRecipient, INavigationAware
     private static List<GameMatch>? _cachedMatches;
     private static string? _cachedProfileId;
     private static int _bindingVersion;
+    private CancellationTokenSource? _activeLoad;
     private string? _displayedProfileId;
     // 最小刷新间隔：10 秒内不允许发起第二次请求
     private static readonly TimeSpan MinRefreshInterval = TimeSpan.FromSeconds(10);
@@ -94,6 +95,7 @@ public partial class GamesListViewModel : ObservableRecipient, INavigationAware
     {
         // 离开页面时停止自动刷新定时器，避免后台浪费资源
         _autoRefreshTimer.Stop();
+        _activeLoad?.Cancel();
     }
 
     [RelayCommand]
@@ -144,10 +146,45 @@ public partial class GamesListViewModel : ObservableRecipient, INavigationAware
 
     public async Task LoadDataAsync(bool useCache = false)
     {
+        if (_activeLoad is { IsCancellationRequested: false })
+        {
+            return;
+        }
+
+        using var load = new CancellationTokenSource();
+        _activeLoad = load;
+        var version = _bindingVersion;
+        try
+        {
+            await LoadGamesAsync(useCache, load.Token);
+        }
+        catch (Exception) when (load.IsCancellationRequested)
+        {
+            // 离开页面时主动取消，不显示加载错误。
+        }
+        catch (Exception)
+        {
+            if (version == _bindingVersion && _cachedProfileId == _displayedProfileId)
+            {
+                HasLoadError = true;
+            }
+        }
+        finally
+        {
+            if (_activeLoad == load)
+            {
+                _activeLoad = null;
+                IsLoading = false;
+            }
+        }
+    }
+
+    private async Task LoadGamesAsync(bool useCache, CancellationToken ct)
+    {
         // 从本地设置中读取保存的 profileId
         var version = _bindingVersion;
         var profileId = await _localSettingsService.ReadSettingAsync<string>("SavedProfileId");
-        if (version != _bindingVersion)
+        if (ct.IsCancellationRequested || version != _bindingVersion)
         {
             return;
         }
@@ -176,45 +213,25 @@ public partial class GamesListViewModel : ObservableRecipient, INavigationAware
         }
 
         IsLoading = true;
-        try
+        var matches = _cachedMatches;
+        if (!useCache || matches == null || CanRefresh())
         {
-            var matches = _cachedMatches;
-            if (!useCache || matches == null || CanRefresh())
+            // TODO: 请求限制暂时固定为 50，后续可以改成可配置的参数
+            matches = await _aoe4ApiService.GetMatchHistoryAsync(profileId, 50, ct);
+            if (ct.IsCancellationRequested || version != _bindingVersion || _cachedProfileId != profileId)
             {
-                // TODO: 请求限制暂时固定为 50，后续可以改成可配置的参数
-                matches = (await _aoe4ApiService.GetMatchHistoryAsync(profileId, 50)).ToList();
-                // 切换玩家后，旧请求不能覆盖新玩家的缓存。
-                if (version != _bindingVersion || _cachedProfileId != profileId)
-                {
-                    return;
-                }
-
-                _cachedMatches = matches;
-                _lastRefreshTime = DateTime.UtcNow;
+                return;
             }
 
-            HasLoadError = false;
-
-            // 转换并填充集合（此时空列表代表确实没有对局）
-            Games.Clear();
-            foreach (var match in matches)
-            {
-                // 将 Model 包装 ItemViewModel
-                Games.Add(new GameItemViewModel(match, profileId));
-            }
+            _cachedMatches = matches;
+            _lastRefreshTime = DateTime.UtcNow;
         }
-        catch (Exception ex)
+
+        HasLoadError = false;
+        Games.Clear();
+        foreach (var match in matches)
         {
-            // 请求失败：保留 _cachedMatches 与 Games 上次结果，只提示错误并提供重试
-            System.Diagnostics.Debug.WriteLine($"加载对局失败: {ex.Message}");
-            if (version == _bindingVersion && _cachedProfileId == profileId)
-            {
-                HasLoadError = true;
-            }
-        }
-        finally
-        {
-            IsLoading = false;
+            Games.Add(new GameItemViewModel(match, profileId));
         }
     }
 }

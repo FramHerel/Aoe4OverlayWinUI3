@@ -82,15 +82,13 @@ public class Aoe4ApiServiceTests
         Assert.Null(await service.GetPlayerAsync(string.Empty));
     }
 
-    // 场景：服务器返回 500 等错误状态时，服务应吞掉异常并返回 null，
-    // 避免 Profile/Settings 页面因 API 故障直接崩溃。
     [Fact]
-    public async Task GetPlayerAsync_ServerError_ReturnsNull()
+    public async Task GetPlayerAsync_ServerError_Throws()
     {
         using var client = CreateClient(_ => new HttpResponseMessage(HttpStatusCode.InternalServerError));
         var service = new Aoe4ApiService(client);
 
-        Assert.Null(await service.GetPlayerAsync("Alice"));
+        await Assert.ThrowsAsync<HttpRequestException>(() => service.GetPlayerAsync("Alice"));
     }
 
     // 数字 ID 查询只有明确返回 404 才能回退，避免误绑定同名玩家。
@@ -121,9 +119,20 @@ public class Aoe4ApiServiceTests
         });
         var service = new Aoe4ApiService(client);
 
-        var player = await service.GetPlayerAsync("1001");
-
-        Assert.Null(player);
+        var error = await Record.ExceptionAsync(() => service.GetPlayerAsync("1001"));
+        switch (failure)
+        {
+            case "timeout":
+                Assert.IsAssignableFrom<OperationCanceledException>(error);
+                break;
+            case "invalid-json":
+            case "null":
+                Assert.IsAssignableFrom<JsonException>(error);
+                break;
+            default:
+                Assert.IsType<HttpRequestException>(error);
+                break;
+        }
         Assert.Equal($"{BaseUrl}players/1001", Assert.Single(requests));
     }
 
@@ -187,6 +196,15 @@ public class Aoe4ApiServiceTests
         var service = new Aoe4ApiService(client);
 
         await Assert.ThrowsAsync<HttpRequestException>(() => service.GetMatchHistoryAsync("1001", 50));
+    }
+
+    [Fact]
+    public async Task GetMatchHistoryAsync_MissingGames_Throws()
+    {
+        using var client = CreateClient(_ => JsonResponse(new { }));
+        var service = new Aoe4ApiService(client);
+
+        await Assert.ThrowsAsync<JsonException>(() => service.GetMatchHistoryAsync("1001", 50));
     }
 
     // 场景：接口正常返回但玩家没有对局时，服务应返回空列表且不抛异常。
@@ -306,6 +324,57 @@ public class Aoe4ApiServiceTests
         Assert.NotNull(result.Teams);
         var player = result.Teams[0][0];
         Assert.Equal("gold", player.ActiveStats?.RankLevel);
+    }
+
+    [Fact]
+    public async Task CancelledBeforeStart_SkipsAllRequests()
+    {
+        var requests = 0;
+        using var client = CreateClient(_ =>
+        {
+            requests++;
+            return new HttpResponseMessage(HttpStatusCode.OK);
+        });
+        var service = new Aoe4ApiService(client);
+        var ct = new CancellationToken(canceled: true);
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => service.GetPlayerAsync("1001", ct));
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => service.SearchPlayerAsync("Alice", ct));
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => service.GetMatchHistoryAsync("1001", 50, ct));
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => service.GetLastMatchAsync("1001", ct));
+        Assert.Equal(0, requests);
+    }
+
+    [Theory]
+    [InlineData("profile")]
+    [InlineData("name")]
+    [InlineData("history")]
+    [InlineData("last")]
+    public async Task CancelledInFlight_CancelsHttpRequest(string endpoint)
+    {
+        using var source = new CancellationTokenSource();
+        using var client = new HttpClient(new CancelDuringRequestHandler(source));
+        var service = new Aoe4ApiService(client);
+
+        Task request = endpoint switch
+        {
+            "profile" => service.GetPlayerAsync("1001", source.Token),
+            "name" => service.SearchPlayerAsync("Alice", source.Token),
+            "history" => service.GetMatchHistoryAsync("1001", 50, source.Token),
+            _ => service.GetLastMatchAsync("1001", source.Token)
+        };
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => request);
+    }
+
+    private sealed class CancelDuringRequestHandler(CancellationTokenSource source) : HttpMessageHandler
+    {
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            source.Cancel();
+            cancellationToken.ThrowIfCancellationRequested();
+            throw new InvalidOperationException("HTTP 请求未收到取消信号");
+        }
     }
 
     // 创建使用 StubHttpMessageHandler 的 HttpClient，
