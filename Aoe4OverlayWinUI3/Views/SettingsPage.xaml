@@ -47,39 +47,68 @@
                     </StackPanel.ChildrenTransitions>
                     <!--  Account  -->
                     <TextBlock x:Uid="Settings_Account_Header" Style="{StaticResource SettingsSectionHeaderTextBlockStyle}" />
-                    <toolkit:SettingsCard x:Uid="Settings_Account_SettingsCard">
-                        <toolkit:SettingsCard.HeaderIcon>
+                    <toolkit:SettingsExpander x:Uid="Settings_Account_SettingsCard">
+                        <toolkit:SettingsExpander.HeaderIcon>
                             <FontIcon Glyph="&#xE77B;" />
-                        </toolkit:SettingsCard.HeaderIcon>
-                        <StackPanel Orientation="Horizontal" Spacing="8">
+                        </toolkit:SettingsExpander.HeaderIcon>
+                        <Grid Width="276" ColumnSpacing="8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
                             <TextBox
-                                MinWidth="180"
-                                VerticalAlignment="Center"
-                                PlaceholderText="Profile ID or Name"
+                                x:Uid="Settings_Account_Query"
+                                IsReadOnly="{x:Bind ViewModel.IsLoading, Mode=OneWay}"
                                 Text="{x:Bind ViewModel.SearchQuery, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
                             <Button
+                                x:Uid="Settings_Account_Search"
+                                Grid.Column="1"
                                 VerticalAlignment="Center"
                                 Command="{x:Bind ViewModel.SearchPlayerCommand}"
                                 Style="{StaticResource AccentButtonStyle}">
-                                <Button.Content>
-                                    <FontIcon FontFamily="{StaticResource SymbolThemeFontFamily}" Glyph="&#xE721;" />
-                                </Button.Content>
+                                <FontIcon FontFamily="{StaticResource SymbolThemeFontFamily}" Glyph="&#xE721;" />
                             </Button>
-                            <Border Width="2" />
                             <ProgressRing
                                 x:Name="accountSearchProgressRing"
+                                Grid.Column="2"
                                 Width="20"
                                 Height="20"
                                 VerticalAlignment="Center"
-                                IsActive="{x:Bind ViewModel.IsLoading, Mode=OneWay}"
-                                Visibility="Visible" />
-                            <TextBlock
-                                VerticalAlignment="Center"
-                                Foreground="{ThemeResource SystemControlForegroundAccentBrush}"
-                                Style="{StaticResource CaptionTextBlockStyle}"
-                                Text="{x:Bind ViewModel.Player.Name, Mode=OneWay}" />
-                        </StackPanel>
-                    </toolkit:SettingsCard>
+                                IsActive="{x:Bind ViewModel.IsLoading, Mode=OneWay}" />
+                            <Grid
+                                Grid.Row="1"
+                                Grid.ColumnSpan="3"
+                                Margin="0,4,0,0"
+                                ColumnSpacing="4"
+                                Visibility="{x:Bind ViewModel.HasSearchError, Mode=OneWay}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <FontIcon
+                                    FontSize="12"
+                                    Foreground="{ThemeResource SystemFillColorCriticalBrush}"
+                                    Glyph="&#xE783;" />
+                                <TextBlock
+                                    Grid.Column="1"
+                                    AutomationProperties.LiveSetting="Polite"
+                                    Foreground="{ThemeResource SystemFillColorCriticalBrush}"
+                                    Style="{StaticResource CaptionTextBlockStyle}"
+                                    Text="{x:Bind ViewModel.SearchErrorMessage, Mode=OneWay}"
+                                    TextWrapping="Wrap" />
+                            </Grid>
+                        </Grid>
+                        <toolkit:SettingsExpander.Items>
+                            <toolkit:SettingsCard
+                                x:Uid="Settings_Account_Current"
+                                Description="{x:Bind ViewModel.AccountDescription, Mode=OneWay}" />
+                        </toolkit:SettingsExpander.Items>
+                    </toolkit:SettingsExpander>
                     <!--  Overlay  -->
                     <TextBlock x:Uid="Settings_Overlay_Header" Style="{StaticResource SettingsSectionHeaderTextBlockStyle}" />
                     <toolkit:SettingsExpander x:Uid="Settings_Overlay_SettingsExpander">

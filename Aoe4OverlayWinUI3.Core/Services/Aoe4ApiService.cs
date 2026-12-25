@@ -26,63 +26,38 @@ public class Aoe4ApiService:IAoe4ApiService
     // 获取玩家信息
     public async Task<Player?> GetPlayerAsync(string query)
     {
-        // 如果查询字符串为空，直接返回 null
-        if (string.IsNullOrEmpty(query))
-        {
-            return null;
-        }
-
-        return long.TryParse(query, out _)
-            ? await GetPlayerByIdOrNameAsync(query)
-            : await GetPlayerByNameAsync(query);
-    }
-
-    // 通过 Name 获取玩家信息
-    private async Task<Player?> GetPlayerByNameAsync(string query)
-    {
         try
         {
-            var response = await _httpClient.GetFromJsonAsync<PlayerSearchResponse>($"{BaseUrl}players/search?query={Uri.EscapeDataString(query)}");
-
-            // 如果 response 不为空，且 players 列表里有数据，取第一个
-            if (response?.Players != null && response.Players.Count > 0)
-            {
-                return response.Players[0];
-            }
-
-            return null;
+            return await SearchPlayerAsync(query);
         }
         catch (Exception ex)
         {
-            System.Diagnostics.Debug.WriteLine($"GetPlayerByNameAsync Error: {ex.Message}");
+            System.Diagnostics.Debug.WriteLine($"GetPlayerAsync Error: {ex.Message}");
             return null;
         }
     }
 
     // 数字输入优先按 ID 查询，仅在 ID 不存在时按名称搜索。
-    private async Task<Player?> GetPlayerByIdOrNameAsync(string query)
+    public async Task<Player?> SearchPlayerAsync(string query)
     {
-        try
+        if (string.IsNullOrWhiteSpace(query))
         {
-            // 请求 profile ID 的 API
-            using var response = await _httpClient.GetAsync($"players/{query}");
-
-            if (response.StatusCode == System.Net.HttpStatusCode.NotFound)
-            {
-                return await GetPlayerByNameAsync(query);
-            }
-
-            // 确保其他非成功状态码抛出异常
-            response.EnsureSuccessStatusCode();
-
-            // 解析 JSON
-            return await response.Content.ReadFromJsonAsync<Player>();
-        }
-        catch (Exception ex)
-        {
-            System.Diagnostics.Debug.WriteLine($"GetPlayerById Error: {ex.Message}");
             return null;
         }
+
+        if (long.TryParse(query, out _))
+        {
+            using var response = await _httpClient.GetAsync($"players/{query}");
+            if (response.StatusCode != System.Net.HttpStatusCode.NotFound)
+            {
+                response.EnsureSuccessStatusCode();
+                return await response.Content.ReadFromJsonAsync<Player>() ?? throw new JsonException();
+            }
+        }
+
+        var result = await _httpClient.GetFromJsonAsync<PlayerSearchResponse>($"players/search?query={Uri.EscapeDataString(query)}");
+        var players = result?.Players ?? throw new JsonException();
+        return players.FirstOrDefault();
     }
 
     // 获取玩家比赛历史 GamesList 页

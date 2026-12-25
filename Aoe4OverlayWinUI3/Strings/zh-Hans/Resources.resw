@@ -159,16 +159,43 @@
   <data name="Settings_About_SettingsExpander.Description" xml:space="preserve">
     <value>基于 MIT 许可证发布，© 2026 Fram Herel。</value>
   </data>
+  <data name="Settings_Search_Empty" xml:space="preserve">
+    <value>请输入玩家 ID 或名称</value>
+  </data>
+  <data name="Settings_Search_NotFound" xml:space="preserve">
+    <value>未找到玩家，请检查 ID 或名称</value>
+  </data>
+  <data name="Settings_Search_Timeout" xml:space="preserve">
+    <value>搜索超时，请重试</value>
+  </data>
+  <data name="Settings_Search_Network" xml:space="preserve">
+    <value>无法连接，请检查网络</value>
+  </data>
+  <data name="Settings_Search_Service" xml:space="preserve">
+    <value>服务暂不可用，请稍后重试</value>
+  </data>
+  <data name="Settings_Search_Failed" xml:space="preserve">
+    <value>搜索失败，请重试</value>
+  </data>
   <data name="Settings_Account_Header.Text" xml:space="preserve">
     <value>帐户</value>
   </data>
+  <data name="Settings_Account_Unbound" xml:space="preserve">
+    <value>尚未绑定玩家</value>
+  </data>
+  <data name="Settings_Account_Current.Header" xml:space="preserve">
+    <value>当前绑定</value>
+  </data>
   <data name="Settings_Account_SettingsCard.Description" xml:space="preserve">
-    <value>绑定一个新帐户</value>
+    <value>搜索并绑定玩家</value>
+  </data>
+  <data name="Settings_Account_Query.PlaceholderText" xml:space="preserve">
+    <value>玩家 ID 或名称</value>
   </data>
   <data name="Settings_Account_SettingsCard.Header" xml:space="preserve">
     <value>搜索</value>
   </data>
-  <data name="Settings_Account_SettingsCard_Button.Content" xml:space="preserve">
+  <data name="Settings_Account_Search.AutomationProperties.Name" xml:space="preserve">
     <value>搜索</value>
   </data>
   <data name="Settings_Overlay_Header.Text" xml:space="preserve">

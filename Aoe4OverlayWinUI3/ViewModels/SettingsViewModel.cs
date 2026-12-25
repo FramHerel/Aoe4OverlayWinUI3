@@ -61,6 +61,20 @@ public partial class SettingsViewModel : ObservableRecipient, IRecipient<Overlay
     [ObservableProperty]
     public partial string SearchQuery { get; set; } = string.Empty;
 
+    [ObservableProperty]
+    public partial bool HasSearchError { get; set; }
+
+    [ObservableProperty]
+    public partial string SearchErrorMessage { get; set; } = string.Empty;
+
+    partial void OnSearchQueryChanged(string value)
+    {
+        HasSearchError = false;
+    }
+
+    [ObservableProperty]
+    public partial string AccountDescription { get; set; } = "Settings_Account_Unbound".GetLocalized();
+
     // 获取到的玩家信息
     [ObservableProperty]
     public partial Player? Player
@@ -184,31 +198,42 @@ public partial class SettingsViewModel : ObservableRecipient, IRecipient<Overlay
     [RelayCommand]
     private async Task SearchPlayerAsync()
     {
-        // 去除输入两端的空白字符
+        HasSearchError = false;
         var query = SearchQuery?.Trim();
 
         // 如果输入为空或仅包含空白字符，则不执行搜索
         if (string.IsNullOrWhiteSpace(query))
         {
+            ShowSearchError("Settings_Search_Empty");
             return;
         }
 
         IsLoading = true;
         try
         {
-            var result = await _aoe4ApiService.GetPlayerAsync(query);
-            if (result != null)
+            var result = await _aoe4ApiService.SearchPlayerAsync(query);
+            if (result == null)
             {
-                Player = result;
-                // 将 ProfileId 保存到本地设置，以便下次启动时自动加载
-                await _localSettingsService.SaveSettingAsync("SavedProfileId", Player.ProfileId.ToString());
-
-                StrongReferenceMessenger.Default.Send(new PlayerChangedMessage(Player));
+                ShowSearchError("Settings_Search_NotFound");
+                return;
             }
+
+            await _localSettingsService.SaveSettingAsync("SavedProfileId", result.ProfileId.ToString());
+            Player = result;
+            AccountDescription = $"{result.Name} · ID {result.ProfileId}";
+            StrongReferenceMessenger.Default.Send(new PlayerChangedMessage(result));
         }
-        catch (Exception ex)
+        catch (OperationCanceledException)
         {
-            System.Diagnostics.Debug.WriteLine($"Search failed: {ex.Message}");
+            ShowSearchError("Settings_Search_Timeout");
+        }
+        catch (System.Net.Http.HttpRequestException ex)
+        {
+            ShowSearchError(ex.StatusCode == null ? "Settings_Search_Network" : "Settings_Search_Service");
+        }
+        catch (Exception)
+        {
+            ShowSearchError("Settings_Search_Failed");
         }
         finally
         {
@@ -216,8 +241,13 @@ public partial class SettingsViewModel : ObservableRecipient, IRecipient<Overlay
         }
     }
 
+    private void ShowSearchError(string resourceKey)
+    {
+        SearchErrorMessage = resourceKey.GetLocalized();
+        HasSearchError = true;
+    }
+
     // TODO: 增加一个清除按钮，清除当前玩家信息和保存的 ProfileId
-    // TODO: 增加错误提示，例如输入无效 ID 或网络错误时显示消息
 
     public void Receive(OverlayStatusChangedMessage message)
     {
@@ -262,8 +292,10 @@ public partial class SettingsViewModel : ObservableRecipient, IRecipient<Overlay
                 SearchQuery = savedId;
                 return;
             }
+            // 即使自动查询失败，也保留本地已绑定的 ID。
+            AccountDescription = $"ID {savedId}";
             SearchQuery = savedId;
-            await SearchPlayerAsync(); // 自动跑一遍搜索，显示玩家名字
+            await SearchPlayerCommand.ExecuteAsync(null); // 自动搜索期间禁用重复提交
         }
     }
 

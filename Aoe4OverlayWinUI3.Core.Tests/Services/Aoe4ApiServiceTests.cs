@@ -127,6 +127,57 @@ public class Aoe4ApiServiceTests
         Assert.Equal($"{BaseUrl}players/1001", Assert.Single(requests));
     }
 
+    [Fact]
+    public async Task SearchPlayerAsync_EmptyResults_ReturnsNull()
+    {
+        using var client = CreateClient(_ => JsonResponse(new PlayerSearchResponse { Players = [] }));
+        var service = new Aoe4ApiService(client);
+
+        Assert.Null(await service.SearchPlayerAsync("Alice"));
+    }
+
+    [Theory]
+    [InlineData("Alice")]
+    [InlineData("1001")]
+    public async Task SearchPlayerAsync_ServiceFailure_PreservesStatusCode(string query)
+    {
+        using var client = CreateClient(_ => new HttpResponseMessage(HttpStatusCode.ServiceUnavailable));
+        var service = new Aoe4ApiService(client);
+
+        var error = await Assert.ThrowsAsync<HttpRequestException>(() => service.SearchPlayerAsync(query));
+
+        Assert.Equal(HttpStatusCode.ServiceUnavailable, error.StatusCode);
+    }
+
+    [Fact]
+    public async Task SearchPlayerAsync_NetworkFailure_HasNoStatusCode()
+    {
+        using var client = CreateClient(_ => throw new HttpRequestException());
+        var service = new Aoe4ApiService(client);
+
+        var error = await Assert.ThrowsAsync<HttpRequestException>(() => service.SearchPlayerAsync("Alice"));
+
+        Assert.Null(error.StatusCode);
+    }
+
+    [Fact]
+    public async Task SearchPlayerAsync_Timeout_PropagatesCancellation()
+    {
+        using var client = CreateClient(_ => throw new TaskCanceledException());
+        var service = new Aoe4ApiService(client);
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => service.SearchPlayerAsync("1001"));
+    }
+
+    [Fact]
+    public async Task SearchPlayerAsync_MissingPlayers_IsNotAnEmptyResult()
+    {
+        using var client = CreateClient(_ => JsonResponse(new { }));
+        var service = new Aoe4ApiService(client);
+
+        await Assert.ThrowsAsync<JsonException>(() => service.SearchPlayerAsync("Alice"));
+    }
+
     // 场景：比赛历史接口失败时，服务应抛出异常而不是返回空列表，
     // 让 GamesList 页面能区分“请求失败”与“确实没有比赛”。
     [Fact]
