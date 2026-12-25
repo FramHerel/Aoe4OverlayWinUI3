@@ -17,5 +17,7 @@ public interface IAoe4ApiService
 
     // 获取比赛历史：请求失败时抛出异常，正常但无对局时返回空列表
     Task<List<GameMatch>> GetMatchHistoryAsync(string profileId, int limit);
+
+    // 暂无对局返回 null，请求失败、响应异常或取消时抛出异常。
     Task<LastMatch?> GetLastMatchAsync(string profileId, CancellationToken ct = default);
 }

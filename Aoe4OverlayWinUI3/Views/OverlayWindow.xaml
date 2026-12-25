@@ -80,24 +80,21 @@
         </Grid.Resources>
         <Grid.RowDefinitions>
             <RowDefinition Height="auto" />
-            <RowDefinition Height="auto" />
+            <RowDefinition Height="*" />
         </Grid.RowDefinitions>
         <Grid x:Name="CustomTitleBar" Grid.Row="0" />
 
-        <Grid Grid.Row="1" Margin="12">
-            <StackPanel
-                x:Name="LoadingStack"
-                HorizontalAlignment="Center"
-                VerticalAlignment="Center"
-                Spacing="12">
+        <ProgressRing
+            Grid.RowSpan="2"
+            Width="32"
+            Height="32"
+            HorizontalAlignment="Center"
+            VerticalAlignment="Center"
+            IsActive="{x:Bind ViewModel.IsLoading, Mode=OneWay}"
+            Visibility="{x:Bind ViewModel.IsLoading, Mode=OneWay}" />
 
-                <ProgressRing
-                    Width="40"
-                    Height="40"
-                    IsActive="{x:Bind ViewModel.IsLoading, Mode=OneWay}" />
-            </StackPanel>
-
-            <Grid ColumnSpacing="20">
+        <Grid Grid.Row="1" Margin="12" VerticalAlignment="Top">
+            <Grid ColumnSpacing="20" Visibility="{x:Bind ViewModel.HasMatch, Mode=OneWay}">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
@@ -120,10 +117,10 @@
 
                 <TextBlock
                     Grid.Column="1"
-                    Margin="0,20,0,0"
                     VerticalAlignment="Center"
-                    FontWeight="Black"
-                    Opacity="0.3"
+                    FontSize="18"
+                    FontWeight="SemiBold"
+                    Foreground="White"
                     Text="VS" />
 
                 <StackPanel Grid.Column="2">
@@ -141,6 +138,14 @@
                         ItemsSource="{x:Bind ViewModel.CurrentMatch.Teams[1], Mode=OneWay, FallbackValue={x:Null}}" />
                 </StackPanel>
             </Grid>
+            <TextBlock
+                Margin="52,0"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Top"
+                FontSize="12"
+                Foreground="#FFFFD580"
+                Text="{x:Bind ViewModel.StatusMessage, Mode=OneWay}"
+                TextTrimming="CharacterEllipsis" />
         </Grid>
     </Grid>
 </windowex:WindowEx>

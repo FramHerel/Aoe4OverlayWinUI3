@@ -1,6 +1,7 @@
 ﻿using Aoe4OverlayWinUI3.Contracts.Services;
 using Aoe4OverlayWinUI3.Core.Contracts.Services;
 using Aoe4OverlayWinUI3.Core.Models;
+using Aoe4OverlayWinUI3.Helpers;
 using Aoe4OverlayWinUI3.Messages;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Messaging;
@@ -18,6 +19,7 @@ public partial class OverlayViewModel : ObservableRecipient, IDisposable
     private DispatcherQueueTimer? _refreshTimer;
     private string? _targetProfileId;
     private bool _receivedPlayerChange;
+    private DateTime _lastUpdated;
 
     // Dispose 可能被不同的关闭路径重复调用，此标记用于保证清理逻辑只执行一次。
     private bool _isDisposed;
@@ -31,6 +33,12 @@ public partial class OverlayViewModel : ObservableRecipient, IDisposable
     }
 
     [ObservableProperty]
+    public partial string StatusMessage { get; set; } = string.Empty;
+
+    public bool HasMatch => CurrentMatch != null;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasMatch))]
     public partial LastMatch? CurrentMatch
     {
         get;
@@ -63,6 +71,7 @@ public partial class OverlayViewModel : ObservableRecipient, IDisposable
                 _activeRefresh?.Cancel();
                 IsLoading = false;
                 CurrentMatch = null;
+                StatusMessage = "Overlay_Unbound".GetLocalized();
                 return;
             }
 
@@ -71,6 +80,7 @@ public partial class OverlayViewModel : ObservableRecipient, IDisposable
             {
                 _targetProfileId = profileId;
                 CurrentMatch = null;
+                StatusMessage = string.Empty;
             }
 
             _ = RefreshDataAsync();
@@ -98,7 +108,7 @@ public partial class OverlayViewModel : ObservableRecipient, IDisposable
         }
         else
         {
-            System.Diagnostics.Debug.WriteLine("Cannot find profile id, please bind.");
+            StatusMessage = "Overlay_Unbound".GetLocalized();
         }
     }
 
@@ -134,18 +144,29 @@ public partial class OverlayViewModel : ObservableRecipient, IDisposable
         var previous = _activeRefresh;
         _activeRefresh = refresh;
         previous?.Cancel();
-        IsLoading = true;
+        // 后台刷新保留原来的对局或提示，不让加载动画遮挡玩家数据。
+        IsLoading = !HasMatch && string.IsNullOrEmpty(StatusMessage);
         try
         {
             var match = await _aoe4ApiService.GetLastMatchAsync(profileId, refresh.Token);
-            if (match != null && !refresh.IsCancellationRequested)
+            if (refresh.IsCancellationRequested)
             {
-                CurrentMatch = match;
+                return;
             }
+
+            CurrentMatch = match;
+            _lastUpdated = DateTime.Now;
+            StatusMessage = match == null ? "Overlay_NoMatch".GetLocalized() : string.Empty;
         }
-        catch (OperationCanceledException) when (refresh.IsCancellationRequested)
+        catch (Exception) when (refresh.IsCancellationRequested)
         {
-            // 切换玩家或关闭窗口时主动取消。
+            // 切换玩家、解绑或关闭窗口后，忽略旧请求的错误。
+        }
+        catch (Exception)
+        {
+            StatusMessage = HasMatch
+                ? string.Format("Overlay_Stale".GetLocalized(), _lastUpdated)
+                : "Overlay_LoadFailed".GetLocalized();
         }
         finally
         {

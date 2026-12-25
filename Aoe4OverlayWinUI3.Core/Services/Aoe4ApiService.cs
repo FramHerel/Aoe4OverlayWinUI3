@@ -78,39 +78,27 @@ public class Aoe4ApiService:IAoe4ApiService
     public async Task<LastMatch?> GetLastMatchAsync(string profileId, CancellationToken ct = default)
     {
         if (string.IsNullOrEmpty(profileId)) return null;
-        try
+        using var response = await _httpClient.GetAsync($"players/{profileId}/games/last", ct);
+        if (response.StatusCode is System.Net.HttpStatusCode.NotFound or System.Net.HttpStatusCode.NoContent)
         {
-            // 发起请求
-            var response = await _httpClient.GetAsync($"{BaseUrl}players/{profileId}/games/last", ct);
-
-            if (response.StatusCode == System.Net.HttpStatusCode.NotFound)
-            {
-                return null;
-            }
-
-            // 确保其他非成功状态码抛出异常
-            response.EnsureSuccessStatusCode();
-
-            var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
-            var match = await response.Content.ReadFromJsonAsync<LastMatch>(options, ct);
-
-            if (match?.Teams != null)
-            {
-                foreach (var team in match.Teams)
-                {
-                    foreach (var player in team)
-                    {
-                        player.SyncActiveStats(match.Kind);
-                    }
-                }
-            }
-            return match;
-        }
-        catch (Exception ex)
-        {
-            System.Diagnostics.Debug.WriteLine($"[API Error] Cannot get the last game: {ex.Message}");
             return null;
         }
+
+        response.EnsureSuccessStatusCode();
+        var match = await response.Content.ReadFromJsonAsync<LastMatch>(ct);
+        if (match?.Teams is not { Count: >= 2 } || match.Teams.Any(team => team is not { Count: > 0 }))
+        {
+            throw new JsonException("Incomplete match teams.");
+        }
+
+        foreach (var team in match.Teams)
+        {
+            foreach (var player in team)
+            {
+                player.SyncActiveStats(match.Kind);
+            }
+        }
+        return match;
     }
 
 }

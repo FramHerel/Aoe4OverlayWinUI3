@@ -205,24 +205,46 @@ public class Aoe4ApiServiceTests
         Assert.Empty(matches);
     }
 
-    // 场景：玩家最近对局不存在时，API 返回 404，服务应返回 null。
-    [Fact]
-    public async Task GetLastMatchAsync_NotFound_ReturnsNull()
+    [Theory]
+    [InlineData(HttpStatusCode.NotFound)]
+    [InlineData(HttpStatusCode.NoContent)]
+    public async Task GetLastMatchAsync_NoMatch_ReturnsNull(HttpStatusCode status)
     {
-        using var client = CreateClient(_ => new HttpResponseMessage(HttpStatusCode.NotFound));
+        using var client = CreateClient(_ => new HttpResponseMessage(status));
         var service = new Aoe4ApiService(client);
 
         Assert.Null(await service.GetLastMatchAsync("1001"));
     }
 
-    // 场景：最近对局接口返回错误状态时，服务应返回 null。
-    [Fact]
-    public async Task GetLastMatchAsync_ServerError_ReturnsNull()
+    // 请求失败时覆盖层需要保留旧对局，只有明确无对局时才清空。
+    [Theory]
+    [InlineData(HttpStatusCode.InternalServerError)]
+    [InlineData(HttpStatusCode.TooManyRequests)]
+    public async Task GetLastMatchAsync_RequestFailed_Throws(HttpStatusCode status)
     {
-        using var client = CreateClient(_ => new HttpResponseMessage(HttpStatusCode.InternalServerError));
+        using var client = CreateClient(_ => new HttpResponseMessage(status));
         var service = new Aoe4ApiService(client);
 
-        Assert.Null(await service.GetLastMatchAsync("1001"));
+        var error = await Assert.ThrowsAsync<HttpRequestException>(() => service.GetLastMatchAsync("1001"));
+        Assert.Equal(status, error.StatusCode);
+    }
+
+    [Fact]
+    public async Task GetLastMatchAsync_MissingTeams_Throws()
+    {
+        using var client = CreateClient(_ => JsonResponse(new { game_id = 1 }));
+        var service = new Aoe4ApiService(client);
+
+        await Assert.ThrowsAsync<JsonException>(() => service.GetLastMatchAsync("1001"));
+    }
+
+    [Fact]
+    public async Task GetLastMatchAsync_Cancelled_PropagatesCancellation()
+    {
+        using var client = CreateClient(_ => throw new OperationCanceledException());
+        var service = new Aoe4ApiService(client);
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => service.GetLastMatchAsync("1001"));
     }
 
     // 场景：profileId 为空时直接返回 null，不发起请求。
@@ -265,7 +287,8 @@ public class Aoe4ApiServiceTests
                             ["rm_2v2"] = new ModeDetail { RankLevel = "silver" }
                         }
                     }
-                }
+                },
+                new List<LastMatchPlayer> { new() { Name = "Bob", ProfileId = 1002 } }
             }
         };
 
