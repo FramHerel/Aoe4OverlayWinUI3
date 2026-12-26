@@ -22,6 +22,18 @@ public class Player
     [JsonPropertyName("country")]
     public string Country { get; set; } = string.Empty;
 
+    [JsonPropertyName("avatars")]
+    public PlayerAvatars? Avatars { get; set; }
+
+    [JsonIgnore]
+    public Uri? AvatarUri => GetAvatarUri(Avatars?.Full)
+        ?? GetAvatarUri(Avatars?.Medium)
+        ?? GetAvatarUri(Avatars?.Small);
+
+    private static Uri? GetAvatarUri(string? value) =>
+        Uri.TryCreate(value, UriKind.Absolute, out var uri) && uri.Scheme == Uri.UriSchemeHttps
+            && uri.Host.Length > 0 && uri.UserInfo.Length == 0 ? uri : null;
+
     [JsonPropertyName("modes")]
     public Dictionary<string, ProfileMode?>? Modes { get; set; }
 
@@ -50,6 +62,11 @@ public class Player
     [JsonIgnore]
     public Uri? SafeSiteUrl => Uri.TryCreate(SiteUrl, UriKind.Absolute, out var uri) ? uri : null;
 }
+
+public sealed record PlayerAvatars(
+    [property: JsonPropertyName("full")] string? Full,
+    [property: JsonPropertyName("medium")] string? Medium,
+    [property: JsonPropertyName("small")] string? Small);
 
 public sealed record ProfileMode([property: JsonPropertyName("rank_level")] string? RankLevel);
 

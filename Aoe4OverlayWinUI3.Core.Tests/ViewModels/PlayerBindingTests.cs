@@ -85,6 +85,78 @@ public sealed class PlayerBindingTests : IDisposable
         Assert.True(page.HasLoadError);
     }
 
+    private static Player WithAvatar(long id, string file) =>
+        new() { ProfileId = id, Avatars = new PlayerAvatars($"https://example.com/{file}", null, null) };
+
+    [Fact]
+    public async Task Profile_ReusesAvatarWhenReturningOrRefreshingSamePlayer()
+    {
+        var profile = new ProfileViewModel(_api, _settings) { Player = WithAvatar(1, "a.jpg") };
+        try
+        {
+            var avatar = profile.Avatar;
+            Assert.NotNull(avatar);
+            await profile.OnNavigatedTo();
+            Assert.Same(avatar, profile.Avatar);
+            profile.Player = WithAvatar(1, "a.jpg");
+            Assert.Same(avatar, profile.Avatar);
+        }
+        finally
+        {
+            StrongReferenceMessenger.Default.UnregisterAll(profile);
+        }
+    }
+
+    [Fact]
+    public void Profile_InvalidatesAvatarOnUrlChangePlayerSwitchAndUnbinding()
+    {
+        var profile = new ProfileViewModel(_api, _settings) { Player = WithAvatar(1, "a.jpg") };
+        try
+        {
+            var first = profile.Avatar;
+            profile.Player = WithAvatar(1, "b.jpg");
+            var updated = profile.Avatar;
+            Assert.NotSame(first, updated);
+            Assert.Equal("https://example.com/b.jpg", updated?.UriSource?.AbsoluteUri);
+
+            StrongReferenceMessenger.Default.Send(new PlayerChangedMessage(WithAvatar(2, "b.jpg")));
+            var second = profile.Avatar;
+            Assert.NotNull(second);
+            Assert.NotSame(updated, second);
+            updated!.Fail();
+            Assert.Same(second, profile.Avatar);
+
+            Bind(null);
+            Assert.Null(profile.Avatar);
+            profile.Player = WithAvatar(2, "b.jpg");
+            Assert.NotSame(second, profile.Avatar);
+        }
+        finally
+        {
+            StrongReferenceMessenger.Default.UnregisterAll(profile);
+        }
+    }
+
+    [Fact]
+    public void Profile_FailedAvatarCanBeRetriedOnNextAccess()
+    {
+        var profile = new ProfileViewModel(_api, _settings) { Player = WithAvatar(1, "a.jpg") };
+        try
+        {
+            var failed = profile.Avatar;
+            Assert.NotNull(failed);
+            failed.Fail();
+            var retry = profile.Avatar;
+            Assert.NotNull(retry);
+            Assert.NotSame(failed, retry);
+            Assert.Same(retry, profile.Avatar);
+        }
+        finally
+        {
+            StrongReferenceMessenger.Default.UnregisterAll(profile);
+        }
+    }
+
     [Fact]
     public void Profile_CopyValuesFollowPlayerChangesAndUnbinding()
     {

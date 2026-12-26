@@ -19,7 +19,6 @@
     </Page.Resources>
 
     <!--  TODO: 添加国旗显示  -->
-    <!--  TODO: 增加头像显示  -->
     <!--  TODO: 更改 Profile ID 显示方式  -->
 
     <Grid x:Name="ContentArea">
@@ -38,7 +37,7 @@
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
                     <!--  头像  -->
-                    <Border
+                    <Grid
                         Width="80"
                         Height="80"
                         Background="{ThemeResource SystemAccentColor}"
@@ -47,7 +46,11 @@
                             FontSize="30"
                             Foreground="White"
                             Glyph="&#xE77B;" />
-                    </Border>
+                        <Image
+                            AutomationProperties.AccessibilityView="Raw"
+                            Source="{x:Bind ViewModel.Avatar, Mode=OneWay}"
+                            Stretch="UniformToFill" />
+                    </Grid>
                     <StackPanel Grid.Column="1" Margin="15,0,0,0" VerticalAlignment="Center">
                         <!--  昵称  -->
                         <TextBlock

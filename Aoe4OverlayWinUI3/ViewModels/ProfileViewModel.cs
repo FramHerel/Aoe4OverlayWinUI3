@@ -4,6 +4,7 @@ using Aoe4OverlayWinUI3.Core.Models;
 using Aoe4OverlayWinUI3.Messages;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Messaging;
+using Microsoft.UI.Xaml.Media.Imaging;
 
 namespace Aoe4OverlayWinUI3.ViewModels;
 
@@ -13,6 +14,7 @@ public partial class ProfileViewModel : ObservableRecipient
     private readonly IAoe4ApiService _aoe4ApiService;
     private readonly ILocalSettingsService _localSettingsService;
     private CancellationTokenSource? _activeLoad;
+    private BitmapImage? _avatar;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ShowNoAccount))]
@@ -30,10 +32,52 @@ public partial class ProfileViewModel : ObservableRecipient
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ProfileIdText))]
     [NotifyPropertyChangedFor(nameof(SteamIdText))]
+    [NotifyPropertyChangedFor(nameof(Avatar))]
     public partial Player? Player
     {
         get;
         set;
+    }
+
+    // 资料页会重新创建，单例 ViewModel 只在页面请求时加载当前玩家的头像。
+    public BitmapImage? Avatar
+    {
+        get
+        {
+            if (_avatar == null && Player?.AvatarUri is { } uri)
+            {
+                _avatar = new BitmapImage();
+                _avatar.ImageFailed += OnAvatarFailed;
+                _avatar.UriSource = uri;
+            }
+            return _avatar;
+        }
+    }
+
+    partial void OnPlayerChanged(Player? oldValue, Player? newValue)
+    {
+        if (oldValue?.ProfileId != newValue?.ProfileId || _avatar?.UriSource != newValue?.AvatarUri)
+        {
+            ClearAvatar();
+        }
+    }
+
+    private void OnAvatarFailed(object sender, object args)
+    {
+        // 不立即通知绑定重试，避免断网时反复请求。
+        if (ReferenceEquals(sender, _avatar))
+        {
+            ClearAvatar();
+        }
+    }
+
+    private void ClearAvatar()
+    {
+        if (_avatar != null)
+        {
+            _avatar.ImageFailed -= OnAvatarFailed;
+            _avatar = null;
+        }
     }
 
     public string ProfileIdText => Player is { ProfileId: > 0 } player

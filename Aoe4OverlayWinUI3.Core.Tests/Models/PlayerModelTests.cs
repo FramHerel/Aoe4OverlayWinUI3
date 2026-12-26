@@ -8,6 +8,42 @@ namespace Aoe4OverlayWinUI3.Core.Tests.Models;
 public class PlayerModelTests
 {
     [Fact]
+    public void AvatarUri_PrefersFullSizeFromPlayerDetails()
+    {
+        var player = JsonSerializer.Deserialize<Player>("""
+            {"avatars":{"small":"https://example.com/s.jpg","medium":"https://example.com/m.jpg","full":"https://example.com/f.jpg"}}
+            """)!;
+
+        Assert.Equal("https://example.com/f.jpg", player.AvatarUri?.AbsoluteUri);
+    }
+
+    [Fact]
+    public void AvatarUri_UsesMediumFromSearchWhenFullIsInvalid()
+    {
+        var search = JsonSerializer.Deserialize<PlayerSearchResponse>("""
+            {"players":[{"avatars":{"full":"invalid","medium":"https://example.com/m.jpg","small":"https://example.com/s.jpg"}}]}
+            """)!;
+
+        Assert.Equal("https://example.com/m.jpg", Assert.Single(search.Players!).AvatarUri?.AbsoluteUri);
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("file:///avatar.jpg")]
+    [InlineData("http://example.com/image.jpg")]
+    [InlineData("https://user@example.com/image.jpg")]
+    public void AvatarUri_SkipsMissingAndUnsupportedAddresses(string? value)
+    {
+        var player = new Player();
+        Assert.Null(player.AvatarUri);
+        player.Avatars = new PlayerAvatars(value, null, null);
+        Assert.Null(player.AvatarUri);
+        player.Avatars = new PlayerAvatars(value, null, "https://example.com/s.jpg");
+        Assert.Equal("https://example.com/s.jpg", player.AvatarUri?.AbsoluteUri);
+    }
+
+    [Fact]
     public void Ranks_ReadsSoloAndTeamInDisplayOrder()
     {
         var player = JsonSerializer.Deserialize<Player>("""

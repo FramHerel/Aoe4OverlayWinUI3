@@ -36,6 +36,17 @@ namespace Microsoft.UI.Xaml
     }
 }
 
+namespace Microsoft.UI.Xaml.Media.Imaging
+{
+    public sealed class BitmapImage
+    {
+        public Uri? UriSource { get; set; }
+        public event Action<object, object>? ImageFailed;
+
+        public void Fail() => ImageFailed?.Invoke(this, EventArgs.Empty);
+    }
+}
+
 namespace Microsoft.Windows.ApplicationModel.Resources
 {
     public sealed class ResourceLoader
