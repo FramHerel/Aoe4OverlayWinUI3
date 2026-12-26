@@ -5,6 +5,7 @@ using Aoe4OverlayWinUI3.Messages;
 using Aoe4OverlayWinUI3.ViewModels;
 using CommunityToolkit.Mvvm.Messaging;
 using Microsoft.UI.Dispatching;
+using System.Text.Json;
 
 namespace Aoe4OverlayWinUI3.Core.Tests.ViewModels;
 
@@ -82,6 +83,34 @@ public sealed class PlayerBindingTests : IDisposable
         _api.History = (_, _) => throw new TaskCanceledException();
         await page.LoadDataAsync();
         Assert.True(page.HasLoadError);
+    }
+
+    [Fact]
+    public void Profile_SwitchingFromIdToNameSearchUpdatesRanks()
+    {
+        var profile = new ProfileViewModel(_api, _settings);
+        try
+        {
+            var first = JsonSerializer.Deserialize<Player>("""
+                {"profile_id":1,"modes":{"rm_solo":{"rank_level":"gold_1"}}}
+                """);
+            StrongReferenceMessenger.Default.Send(new PlayerChangedMessage(first));
+            Assert.Equal(new ProfileRank(false, "gold", 1), Assert.Single(profile.Player!.Ranks));
+
+            var search = JsonSerializer.Deserialize<PlayerSearchResponse>("""
+                {"players":[{"profile_id":2,"leaderboards":{
+                    "rm_solo":{"rank_level":"unranked","previous_seasons":[{"rank_level":"gold_1"}]},
+                    "rm_team":{"rank_level":"diamond_2"}
+                }}]}
+                """);
+            StrongReferenceMessenger.Default.Send(new PlayerChangedMessage(search!.Players![0]));
+            Assert.Equal(2, profile.Player!.ProfileId);
+            Assert.Equal(new ProfileRank(true, "diamond", 2), Assert.Single(profile.Player.Ranks));
+        }
+        finally
+        {
+            StrongReferenceMessenger.Default.UnregisterAll(profile);
+        }
     }
 
     [Fact]

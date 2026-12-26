@@ -180,6 +180,30 @@
   <data name="Settings_Search_Failed" xml:space="preserve">
     <value>搜索失败，请重试</value>
   </data>
+  <data name="Profile_Rank_bronze" xml:space="preserve">
+    <value>青铜</value>
+  </data>
+  <data name="Profile_Rank_silver" xml:space="preserve">
+    <value>白银</value>
+  </data>
+  <data name="Profile_Rank_gold" xml:space="preserve">
+    <value>黄金</value>
+  </data>
+  <data name="Profile_Rank_platinum" xml:space="preserve">
+    <value>铂金</value>
+  </data>
+  <data name="Profile_Rank_diamond" xml:space="preserve">
+    <value>钻石</value>
+  </data>
+  <data name="Profile_Rank_conqueror" xml:space="preserve">
+    <value>征服者</value>
+  </data>
+  <data name="Profile_Rank_Solo" xml:space="preserve">
+    <value>单排</value>
+  </data>
+  <data name="Profile_Rank_Team" xml:space="preserve">
+    <value>组排</value>
+  </data>
   <data name="Overlay_Unbound" xml:space="preserve">
     <value>请先在设置中绑定玩家</value>
   </data>

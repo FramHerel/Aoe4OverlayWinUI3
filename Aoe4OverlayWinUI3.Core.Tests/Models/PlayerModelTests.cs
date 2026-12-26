@@ -7,6 +7,46 @@ namespace Aoe4OverlayWinUI3.Core.Tests.Models;
 
 public class PlayerModelTests
 {
+    [Fact]
+    public void Ranks_ReadsSoloAndTeamInDisplayOrder()
+    {
+        var player = JsonSerializer.Deserialize<Player>("""
+            {"modes":{
+                "rm_team":{"rank_level":"conqueror_3"},
+                "rm_solo":{"rank_level":"gold_2"},
+                "rm_1v1":{"rank_level":"silver_1"}
+            }}
+            """)!;
+
+        Assert.Collection(player.Ranks,
+            solo => Assert.Equal("ms-appx:///Assets/Ranks/solo_gold_2.svg", solo.IconUri.AbsoluteUri),
+            team => Assert.Equal("ms-appx:///Assets/Ranks/team_conqueror_3.svg", team.IconUri.AbsoluteUri));
+    }
+
+    [Theory]
+    [InlineData("bronze_1", "bronze")]
+    [InlineData("silver_1", "silver")]
+    [InlineData("platinum_1", "platinum")]
+    [InlineData("diamond_1", "diamond")]
+    public void Ranks_FallsBackToSoloAlias(string level, string tier)
+    {
+        var player = new Player { Modes = new() { ["rm_1v1"] = new ProfileMode(level) } };
+        Assert.Equal(new ProfileRank(false, tier, 1), Assert.Single(player.Ranks));
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("unranked")]
+    [InlineData("unknown_1")]
+    [InlineData("gold_4")]
+    public void Ranks_HidesMissingOrInvalidRanks(string? level)
+    {
+        var player = new Player();
+        Assert.Empty(player.Ranks);
+        player.Modes = new() { ["rm_team"] = new ProfileMode(level) };
+        Assert.Empty(player.Ranks);
+    }
+
     // 数据模型单元测试
     [Fact]
     public void Player_ShouldParseBasicJsonCorrectly()

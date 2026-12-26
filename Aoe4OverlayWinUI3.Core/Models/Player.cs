@@ -22,6 +22,53 @@ public class Player
     [JsonPropertyName("country")]
     public string Country { get; set; } = string.Empty;
 
+    [JsonPropertyName("modes")]
+    public Dictionary<string, ProfileMode?>? Modes { get; set; }
+
+    // 按名称搜索时，同一组排位数据位于 leaderboards。
+    [JsonPropertyName("leaderboards")]
+    public Dictionary<string, ProfileMode?>? Leaderboards { get; set; }
+
+    [JsonIgnore]
+    public IEnumerable<ProfileRank> Ranks
+    {
+        get
+        {
+            var modes = Modes ?? Leaderboards;
+            var solo = modes?.GetValueOrDefault("rm_solo") ?? modes?.GetValueOrDefault("rm_1v1");
+            if (ProfileRank.Parse(solo?.RankLevel, false) is { } soloRank)
+            {
+                yield return soloRank;
+            }
+            if (ProfileRank.Parse(modes?.GetValueOrDefault("rm_team")?.RankLevel, true) is { } teamRank)
+            {
+                yield return teamRank;
+            }
+        }
+    }
+
     [JsonIgnore]
     public Uri? SafeSiteUrl => Uri.TryCreate(SiteUrl, UriKind.Absolute, out var uri) ? uri : null;
+}
+
+public sealed record ProfileMode([property: JsonPropertyName("rank_level")] string? RankLevel);
+
+public sealed record ProfileRank(bool IsTeam, string Tier, int Level)
+{
+    public string Division => Level switch { 1 => "I", 2 => "II", 3 => "III", _ => "" };
+
+    public Uri IconUri => new($"ms-appx:///Assets/Ranks/{(IsTeam ? "team" : "solo")}_{Tier}_{Level}.svg");
+
+    internal static ProfileRank? Parse(string? level, bool isTeam)
+    {
+        var parts = level?.ToLowerInvariant().Split('_');
+        if (parts == null || parts[0] is not ("bronze" or "silver" or "gold" or "platinum" or "diamond" or "conqueror"))
+        {
+            return null;
+        }
+
+        return parts is [_, "1" or "2" or "3"]
+            ? new ProfileRank(isTeam, parts[0], int.Parse(parts[1]))
+            : null;
+    }
 }

@@ -4,7 +4,9 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:helper="using:Aoe4OverlayWinUI3.Helpers"
+    xmlns:local="using:Aoe4OverlayWinUI3.Views"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:models="using:Aoe4OverlayWinUI3.Core.Models"
     xmlns:toolkit="using:CommunityToolkit.WinUI.Controls"
     mc:Ignorable="d">
 
@@ -14,7 +16,6 @@
     </Page.Resources>
 
     <!--  TODO: 添加国旗显示  -->
-    <!--  TODO: 添加段位显示  -->
     <!--  TODO: 增加头像显示  -->
     <!--  TODO: 更改 Profile ID 显示方式  -->
 
@@ -27,7 +28,12 @@
         <ScrollViewer Visibility="{x:Bind ViewModel.Player, Mode=OneWay, Converter={StaticResource NullToVisibilityConverter}}">
             <StackPanel Spacing="20">
 
-                <StackPanel Orientation="Horizontal" Spacing="15">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
                     <!--  头像  -->
                     <Border
                         Width="80"
@@ -39,19 +45,50 @@
                             Foreground="White"
                             Glyph="&#xE77B;" />
                     </Border>
-                    <StackPanel VerticalAlignment="Center">
+                    <StackPanel Grid.Column="1" Margin="15,0,0,0" VerticalAlignment="Center">
                         <!--  昵称  -->
                         <TextBlock
                             IsTextSelectionEnabled="True"
                             Style="{StaticResource SubtitleTextBlockStyle}"
-                            Text="{x:Bind ViewModel.Player.Name, Mode=OneWay}" />
+                            Text="{x:Bind ViewModel.Player.Name, Mode=OneWay}"
+                            TextTrimming="CharacterEllipsis" />
                         <!--  国籍  -->
                         <TextBlock
                             Opacity="0.6"
                             Style="{StaticResource BodyTextBlockStyle}"
                             Text="{x:Bind ViewModel.Player.Country, Mode=OneWay}" />
                     </StackPanel>
-                </StackPanel>
+                    <ItemsControl
+                        Grid.Column="2"
+                        HorizontalAlignment="Right"
+                        VerticalAlignment="Center"
+                        ItemsSource="{x:Bind ViewModel.Player.Ranks, Mode=OneWay}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel Orientation="Horizontal" Spacing="8" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="models:ProfileRank">
+                                <StackPanel
+                                    Margin="16,0,0,0"
+                                    Spacing="4"
+                                    AutomationProperties.Name="{x:Bind local:ProfilePage.GetRankName(IsTeam, Tier, Division)}"
+                                    ToolTipService.ToolTip="{x:Bind local:ProfilePage.GetRankName(IsTeam, Tier, Division)}">
+                                    <Image Width="40" Height="60" HorizontalAlignment="Center">
+                                        <Image.Source>
+                                            <SvgImageSource UriSource="{x:Bind IconUri}" />
+                                        </Image.Source>
+                                    </Image>
+                                    <TextBlock
+                                        HorizontalAlignment="Center"
+                                        Style="{StaticResource CaptionTextBlockStyle}"
+                                        Text="{x:Bind local:ProfilePage.GetRankName(IsTeam, Tier, Division)}" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </Grid>
                 <!--  分割线  -->
                 <Rectangle Height="1" Fill="{ThemeResource SystemControlBackgroundBaseLowBrush}" />
 
