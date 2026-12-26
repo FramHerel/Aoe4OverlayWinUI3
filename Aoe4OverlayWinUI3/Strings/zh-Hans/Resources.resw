@@ -339,6 +339,12 @@
   <data name="Settings_HotkeyErrorInfoBar_NoKeyMessage" xml:space="preserve">
     <value>没有录制到有效的按键组合。已保留上一次可用的快捷键。</value>
   </data>
+  <data name="Profile_CopyProfileId.ActionIconToolTip" xml:space="preserve">
+    <value>复制 Profile ID</value>
+  </data>
+  <data name="Profile_CopySteamId.ActionIconToolTip" xml:space="preserve">
+    <value>复制 Steam ID</value>
+  </data>
   <data name="Profile_HyperlinkButton.Content" xml:space="preserve">
     <value>在 Aoe4 World 上查看详细资料</value>
   </data>

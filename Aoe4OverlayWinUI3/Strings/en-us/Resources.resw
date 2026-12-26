@@ -339,6 +339,12 @@
   <data name="Settings_HotkeyErrorInfoBar_NoKeyMessage" xml:space="preserve">
     <value>No usable key combination was captured. The last working hotkey is kept.</value>
   </data>
+  <data name="Profile_CopyProfileId.ActionIconToolTip" xml:space="preserve">
+    <value>Copy Profile ID</value>
+  </data>
+  <data name="Profile_CopySteamId.ActionIconToolTip" xml:space="preserve">
+    <value>Copy Steam ID</value>
+  </data>
   <data name="Profile_HyperlinkButton.Content" xml:space="preserve">
     <value>View detailed statistics on Aoe4World</value>
   </data>

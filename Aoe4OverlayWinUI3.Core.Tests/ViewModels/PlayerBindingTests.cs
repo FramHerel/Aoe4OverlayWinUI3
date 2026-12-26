@@ -86,6 +86,31 @@ public sealed class PlayerBindingTests : IDisposable
     }
 
     [Fact]
+    public void Profile_CopyValuesFollowPlayerChangesAndUnbinding()
+    {
+        var profile = new ProfileViewModel(_api, _settings);
+        try
+        {
+            var player = new Player { ProfileId = 12345, SteamId = " 00123456789012345 " };
+            StrongReferenceMessenger.Default.Send(new PlayerChangedMessage(player));
+            Assert.Equal("12345", profile.ProfileIdText);
+            Assert.Equal("00123456789012345", profile.SteamIdText);
+
+            Bind(678);
+            Assert.Equal("678", profile.ProfileIdText);
+            Assert.Empty(profile.SteamIdText);
+
+            Bind(null);
+            Assert.Empty(profile.ProfileIdText);
+            Assert.Empty(profile.SteamIdText);
+        }
+        finally
+        {
+            StrongReferenceMessenger.Default.UnregisterAll(profile);
+        }
+    }
+
+    [Fact]
     public void Profile_SwitchingFromIdToNameSearchUpdatesRanks()
     {
         var profile = new ProfileViewModel(_api, _settings);

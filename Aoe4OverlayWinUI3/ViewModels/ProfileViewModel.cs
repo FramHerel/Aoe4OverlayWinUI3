@@ -28,11 +28,19 @@ public partial class ProfileViewModel : ObservableRecipient
 
     // 玩家数据
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ProfileIdText))]
+    [NotifyPropertyChangedFor(nameof(SteamIdText))]
     public partial Player? Player
     {
         get;
         set;
     }
+
+    public string ProfileIdText => Player is { ProfileId: > 0 } player
+        ? player.ProfileId.ToString(System.Globalization.CultureInfo.InvariantCulture)
+        : string.Empty;
+
+    public string SteamIdText => Player?.SteamId?.Trim() ?? string.Empty;
 
     // 是否已绑定账户（存在保存的 ProfileId）
     // 驱动资料页的空状态显示：未绑定时显示"尚未绑定账户"提示

@@ -13,6 +13,9 @@
     <Page.Resources>
         <helper:NullToVisibilityConverter x:Key="NullToVisibilityConverter" />
         <helper:InverseNullToVisibilityConverter x:Key="InverseNullToVisibilityConverter" />
+        <Style x:Key="CopySuccessIconStyle" TargetType="FontIcon">
+            <Setter Property="Foreground" Value="{ThemeResource SystemFillColorSuccessBrush}" />
+        </Style>
     </Page.Resources>
 
     <!--  TODO: 添加国旗显示  -->
@@ -100,9 +103,26 @@
                         </ItemsPanelTemplate>
                     </ItemsControl.ItemsPanel>
                     <ItemsControl.Items>
-                        <toolkit:SettingsCard Content="{x:Bind ViewModel.Player.ProfileId, Mode=OneWay}" Header="Profile ID" />
-
-                        <toolkit:SettingsCard Content="{x:Bind ViewModel.Player.SteamId, Mode=OneWay}" Header="Steam ID" />
+                        <toolkit:SettingsCard
+                            x:Uid="Profile_CopyProfileId"
+                            Click="OnCopyId"
+                            Content="{x:Bind ViewModel.ProfileIdText, Mode=OneWay}"
+                            Header="Profile ID"
+                            IsClickEnabled="{x:Bind local:ProfilePage.CanCopy(ViewModel.ProfileIdText), Mode=OneWay}">
+                            <toolkit:SettingsCard.ActionIcon>
+                                <FontIcon Glyph="&#xE8C8;" />
+                            </toolkit:SettingsCard.ActionIcon>
+                        </toolkit:SettingsCard>
+                        <toolkit:SettingsCard
+                            x:Uid="Profile_CopySteamId"
+                            Click="OnCopyId"
+                            Content="{x:Bind ViewModel.SteamIdText, Mode=OneWay}"
+                            Header="Steam ID"
+                            IsClickEnabled="{x:Bind local:ProfilePage.CanCopy(ViewModel.SteamIdText), Mode=OneWay}">
+                            <toolkit:SettingsCard.ActionIcon>
+                                <FontIcon Glyph="&#xE8C8;" />
+                            </toolkit:SettingsCard.ActionIcon>
+                        </toolkit:SettingsCard>
                         <!--  超链接到 AoE4World 主页  -->
                         <HyperlinkButton
                             x:Uid="Profile_HyperlinkButton"
