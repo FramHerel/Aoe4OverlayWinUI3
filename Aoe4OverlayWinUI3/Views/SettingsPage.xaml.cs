@@ -1,4 +1,5 @@
 ﻿using Aoe4OverlayWinUI3.Contracts.Services;
+using Aoe4OverlayWinUI3.Helpers;
 using Aoe4OverlayWinUI3.ViewModels;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -163,7 +164,7 @@ public sealed partial class SettingsPage : Page
             bool isFunctionKey = key >= VirtualKey.F1 && key <= VirtualKey.F12;
             if (modifiers == VirtualKeyModifiers.None && !isFunctionKey)
             {
-                ViewModel.HotkeyText = "!Retry!";
+                ViewModel.HotkeyText = "Settings_Hotkey_Retry".GetLocalized();
                 return;
             }
 

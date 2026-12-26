@@ -291,6 +291,12 @@
   <data name="Settings_Overlay_SettingsExpander_OverlayBackdrop_ComboBox_Acrylic.Content" xml:space="preserve">
     <value>亚克力</value>
   </data>
+  <data name="Settings_Hotkey_Waiting" xml:space="preserve">
+    <value>等待按下...</value>
+  </data>
+  <data name="Settings_Hotkey_Retry" xml:space="preserve">
+    <value>请重试！</value>
+  </data>
   <data name="Settings_Overlay_HotkeyErrorInfoBar.Title" xml:space="preserve">
     <value>快捷键未保存</value>
   </data>

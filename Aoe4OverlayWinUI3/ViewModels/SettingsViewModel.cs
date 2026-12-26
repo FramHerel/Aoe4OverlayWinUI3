@@ -370,13 +370,12 @@ public partial class SettingsViewModel : ObservableRecipient, IRecipient<Overlay
     }
 
 
-    // TODO: 添加翻译
     [RelayCommand]
     private void StartListenHotkey()
     {
         IsListeningForHotkey = true;
         ClearHotkeyError();
-        HotkeyText = "Waiting press...";
+        HotkeyText = "Settings_Hotkey_Waiting".GetLocalized();
         _overlayService.UnregisterHotkey("ToggleOverlay");
     }
 
