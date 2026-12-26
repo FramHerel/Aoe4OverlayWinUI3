@@ -132,6 +132,9 @@
   <data name="GamesList_ResultColumn.Header" xml:space="preserve">
     <value>Result</value>
   </data>
+  <data name="GamesList_RatingChangeColumn.Header" xml:space="preserve">
+    <value>Rating change</value>
+  </data>
   <data name="GamesList_MapColumn.Header" xml:space="preserve">
     <value>Map</value>
   </data>

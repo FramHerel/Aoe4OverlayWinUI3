@@ -86,6 +86,12 @@ public class PlayerDetails
         get; set;
     } // "win" 或 "loss"
 
+    [JsonPropertyName("rating_diff")]
+    public int? RatingDiff
+    {
+        get; set;
+    }
+
     [JsonPropertyName("civilization")]
     public string? Civilization
     {

@@ -132,6 +132,9 @@
   <data name="GamesList_ResultColumn.Header" xml:space="preserve">
     <value>结果</value>
   </data>
+  <data name="GamesList_RatingChangeColumn.Header" xml:space="preserve">
+    <value>分数变化</value>
+  </data>
   <data name="GamesList_MapColumn.Header" xml:space="preserve">
     <value>地图</value>
   </data>

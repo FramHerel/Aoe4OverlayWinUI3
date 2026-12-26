@@ -74,7 +74,6 @@
     </Page.Resources>
 
     <!--  TODO:将对战列表页更改为 ListView 代替 DataGrid  -->
-    <!--  TODO:添加分数变化情况  -->
 
     <Grid x:Name="ContentArea">
         <Grid.RowDefinitions>
@@ -122,6 +121,17 @@
                                     VerticalAlignment="Center"
                                     Foreground="{Binding IsWin, Converter={StaticResource GameResultBrushConverter}}"
                                     Text="{Binding Result}" />
+                            </DataTemplate>
+                        </controls:DataGridTemplateColumn.CellTemplate>
+                    </controls:DataGridTemplateColumn>
+                    <controls:DataGridTemplateColumn x:Uid="GamesList_RatingChangeColumn" ClipboardContentBinding="{Binding RatingChange}">
+                        <controls:DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <TextBlock
+                                    Margin="12,0,12,0"
+                                    VerticalAlignment="Center"
+                                    Foreground="{Binding IsRatingGain, Converter={StaticResource GameResultBrushConverter}}"
+                                    Text="{Binding RatingChange}" />
                             </DataTemplate>
                         </controls:DataGridTemplateColumn.CellTemplate>
                     </controls:DataGridTemplateColumn>

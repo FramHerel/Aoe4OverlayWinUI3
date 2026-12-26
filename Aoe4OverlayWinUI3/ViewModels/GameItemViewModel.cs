@@ -26,6 +26,14 @@ public partial class GameItemViewModel : ObservableObject
         get;
         private set;
     }
+    public string RatingChange
+    {
+        get;
+    }
+    public bool? IsRatingGain
+    {
+        get;
+    }
     public string Civilization
     {
         get;
@@ -55,6 +63,13 @@ public partial class GameItemViewModel : ObservableObject
             .FirstOrDefault(p => p != null && p.ProfileId.ToString() == currentProfileId.ToString());
 
         // 根据当前玩家的信息初始化展示属性
+        RatingChange = currentPlayer?.RatingDiff?.ToString("+0;-0;0") ?? "—";
+        IsRatingGain = currentPlayer?.RatingDiff switch
+        {
+            > 0 => true,
+            < 0 => false,
+            _ => null,
+        };
         Initialize(gameMatch, currentPlayer);
 
     }
