@@ -4,11 +4,14 @@ using Aoe4OverlayWinUI3.Models;
 using Aoe4OverlayWinUI3.ViewModels;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Navigation;
 using System.ComponentModel;
+using System.Numerics;
 using Windows.ApplicationModel.DataTransfer;
 using Windows.System;
 using Windows.UI.Core;
+using Windows.UI.ViewManagement;
 using DispatcherQueueTimer = Microsoft.UI.Dispatching.DispatcherQueueTimer;
 
 namespace Aoe4OverlayWinUI3.Views;
@@ -24,7 +27,7 @@ public sealed partial class SettingsPage : Page
     private readonly IOverlayService _overlayService;
     private readonly DispatcherQueueTimer _hotkeyTimeoutTimer;
     private readonly DispatcherQueueTimer _hotkeyReleaseTimer;
-    private readonly DispatcherQueueTimer _searchSuccessTimer;
+    private readonly DispatcherQueueTimer _searchFeedbackTimer;
 
     // 本次录制是否收到过按键按下、是否收到过非修饰键按下
     private bool _hotkeyAnyKeyDown;
@@ -41,10 +44,10 @@ public sealed partial class SettingsPage : Page
         _overlayService = App.GetService<IOverlayService>();
         InitializeComponent();
 
-        _searchSuccessTimer = DispatcherQueue.CreateTimer();
-        _searchSuccessTimer.Interval = TimeSpan.FromSeconds(2);
-        _searchSuccessTimer.IsRepeating = false;
-        _searchSuccessTimer.Tick += (_, _) => HideSearchSuccess();
+        _searchFeedbackTimer = DispatcherQueue.CreateTimer();
+        _searchFeedbackTimer.Interval = TimeSpan.FromSeconds(2);
+        _searchFeedbackTimer.IsRepeating = false;
+        _searchFeedbackTimer.Tick += (_, _) => HideSearchFeedback();
 
         _hotkeyTimeoutTimer = DispatcherQueue.CreateTimer();
         _hotkeyTimeoutTimer.Interval = HotkeyRecordingTimeout;
@@ -61,7 +64,7 @@ public sealed partial class SettingsPage : Page
     {
         base.OnNavigatedTo(e);
         ViewModel.PropertyChanged += OnViewModelPropertyChanged;
-        ViewModel.SearchSucceeded += OnSearchSucceeded;
+        ViewModel.SearchCompleted += OnSearchCompleted;
         App.MainWindow.Activated += OnMainWindowActivated;
         ViewModel.LoadSavedIdCommand.Execute(null);
     }
@@ -72,10 +75,10 @@ public sealed partial class SettingsPage : Page
         _ = EndHotkeyRecordingAsync(SettingsViewModel.HotkeyErrorReason.NoKey);
         App.MainWindow.Activated -= OnMainWindowActivated;
         ViewModel.PropertyChanged -= OnViewModelPropertyChanged;
-        ViewModel.SearchSucceeded -= OnSearchSucceeded;
+        ViewModel.SearchCompleted -= OnSearchCompleted;
         ViewModel.SearchPlayerCommand.Cancel();
         ViewModel.LoadSavedIdCommand.Cancel();
-        HideSearchSuccess();
+        HideSearchFeedback();
         base.OnNavigatedFrom(e);
     }
 
@@ -158,16 +161,37 @@ public sealed partial class SettingsPage : Page
         }
     }
 
-    private void OnSearchSucceeded(object? sender, EventArgs e)
+    private void OnSearchCompleted(object? sender, bool succeeded)
     {
-        SearchSuccessIcon.Visibility = Visibility.Visible;
-        _searchSuccessTimer.Start();
+        _searchFeedbackTimer.Stop();
+        SearchFeedback.Background = (Brush)Resources[succeeded ? "SearchSuccessBrush" : "SearchFailureBrush"];
+        SearchFeedbackIcon.Glyph = succeeded ? "\uE73E" : "\uE711";
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(SearchFeedbackIcon,
+            succeeded ? "Settings_Account_SearchSuccess".GetLocalized() : ViewModel.SearchErrorMessage);
+
+        var duration = TimeSpan.FromMilliseconds(167);
+        var animate = new UISettings().AnimationsEnabled;
+        SearchFeedback.OpacityTransition = animate ? new ScalarTransition { Duration = duration } : null;
+        SearchFeedbackIcon.CenterPoint = new Vector3(10, 10, 0);
+        SearchFeedbackIcon.ScaleTransition = animate ? new Vector3Transition { Duration = duration } : null;
+        SearchGlyph.Opacity = 0;
+        SearchFeedbackIcon.Scale = Vector3.One;
+        SearchFeedback.Opacity = 1;
+        _searchFeedbackTimer.Start();
     }
 
-    private void HideSearchSuccess()
+    private void HideSearchFeedback()
     {
-        _searchSuccessTimer.Stop();
-        SearchSuccessIcon.Visibility = Visibility.Collapsed;
+        _searchFeedbackTimer.Stop();
+        if (ViewModel.IsLoading)
+        {
+            SearchFeedback.OpacityTransition = null;
+            SearchFeedbackIcon.ScaleTransition = null;
+        }
+        SearchFeedback.Opacity = 0;
+        SearchFeedbackIcon.Scale = new Vector3(0.8f, 0.8f, 1);
+        SearchGlyph.Opacity = 1;
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(SearchFeedbackIcon, string.Empty);
     }
 
     private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
@@ -175,7 +199,7 @@ public sealed partial class SettingsPage : Page
         if (e.PropertyName == nameof(SettingsViewModel.SearchQuery) ||
             (e.PropertyName == nameof(SettingsViewModel.IsLoading) && ViewModel.IsLoading))
         {
-            HideSearchSuccess();
+            HideSearchFeedback();
         }
 
         // 录制状态开始/结束时同步计时器

@@ -240,7 +240,7 @@
   <data name="Settings_Account_SettingsCard.Header" xml:space="preserve">
     <value>搜索</value>
   </data>
-  <data name="Settings_Account_SearchSuccess.AutomationProperties.Name" xml:space="preserve">
+  <data name="Settings_Account_SearchSuccess" xml:space="preserve">
     <value>玩家绑定成功</value>
   </data>
   <data name="Settings_Account_Search.AutomationProperties.Name" xml:space="preserve">

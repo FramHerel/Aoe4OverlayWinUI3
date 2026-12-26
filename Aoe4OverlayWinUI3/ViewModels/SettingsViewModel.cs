@@ -211,13 +211,20 @@ public partial class SettingsViewModel : ObservableRecipient, IRecipient<Overlay
 
     private bool CanSearchPlayer() => !IsLoading;
 
-    public event EventHandler? SearchSucceeded;
+    public event EventHandler<bool>? SearchCompleted;
 
     // 搜索玩家信息
     [RelayCommand(CanExecute = nameof(CanSearchPlayer))]
-    private Task SearchPlayerAsync(CancellationToken ct) => SearchAndBindAsync(true, ct);
+    private async Task SearchPlayerAsync(CancellationToken ct)
+    {
+        var succeeded = await SearchAndBindAsync(ct);
+        if (!ct.IsCancellationRequested)
+        {
+            SearchCompleted?.Invoke(this, succeeded);
+        }
+    }
 
-    private async Task SearchAndBindAsync(bool showSuccess, CancellationToken ct)
+    private async Task<bool> SearchAndBindAsync(CancellationToken ct)
     {
         HasSearchError = false;
         var query = SearchQuery?.Trim();
@@ -226,7 +233,7 @@ public partial class SettingsViewModel : ObservableRecipient, IRecipient<Overlay
         if (string.IsNullOrWhiteSpace(query))
         {
             ShowSearchError("Settings_Search_Empty");
-            return;
+            return false;
         }
 
         IsLoading = true;
@@ -237,7 +244,7 @@ public partial class SettingsViewModel : ObservableRecipient, IRecipient<Overlay
             if (result == null)
             {
                 ShowSearchError("Settings_Search_NotFound");
-                return;
+                return false;
             }
 
             await _localSettingsService.SaveSettingAsync("SavedProfileId", result.ProfileId.ToString());
@@ -245,10 +252,7 @@ public partial class SettingsViewModel : ObservableRecipient, IRecipient<Overlay
             HasSavedProfile = true;
             AccountDescription = $"{result.Name} · ID {result.ProfileId}";
             StrongReferenceMessenger.Default.Send(new PlayerChangedMessage(result));
-            if (showSuccess && !ct.IsCancellationRequested)
-            {
-                SearchSucceeded?.Invoke(this, EventArgs.Empty);
-            }
+            return true;
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested)
         {
@@ -270,6 +274,7 @@ public partial class SettingsViewModel : ObservableRecipient, IRecipient<Overlay
         {
             IsLoading = false;
         }
+        return false;
     }
 
     private void ShowSearchError(string resourceKey)
@@ -368,7 +373,7 @@ public partial class SettingsViewModel : ObservableRecipient, IRecipient<Overlay
             if (string.IsNullOrEmpty(SearchQuery) || SearchQuery == savedId)
             {
                 SearchQuery = savedId;
-                await SearchAndBindAsync(false, ct);
+                await SearchAndBindAsync(ct);
             }
         }
     }
