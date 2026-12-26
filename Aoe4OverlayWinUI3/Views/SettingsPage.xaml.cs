@@ -1,5 +1,6 @@
 ﻿using Aoe4OverlayWinUI3.Contracts.Services;
 using Aoe4OverlayWinUI3.Helpers;
+using Aoe4OverlayWinUI3.Models;
 using Aoe4OverlayWinUI3.ViewModels;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -76,6 +77,85 @@ public sealed partial class SettingsPage : Page
         ViewModel.LoadSavedIdCommand.Cancel();
         HideSearchSuccess();
         base.OnNavigatedFrom(e);
+    }
+
+    private async void OnColorClick(object sender, RoutedEventArgs e)
+    {
+        var button = (Button)sender;
+        var current = ViewModel.Colors;
+        var defaults = new OverlayColors();
+        var (title, color, reset) = button.Name switch
+        {
+            nameof(BackgroundColorButton) => ("Settings_Color_Background/Text", current.Background, defaults.Background),
+            nameof(TextColorButton) => ("Settings_Color_Text/Text", current.Text, defaults.Text),
+            nameof(RatingColorButton) => ("Settings_Color_Rating/Text", current.Rating, defaults.Rating),
+            nameof(MmrColorButton) => ("Settings_Color_Mmr/Text", current.Mmr, defaults.Mmr),
+            _ => throw new InvalidOperationException(),
+        };
+        var picker = new ColorPicker
+        {
+            IsAlphaEnabled = button == BackgroundColorButton || button == MmrColorButton,
+            Color = color,
+        };
+        var dialog = new ContentDialog
+        {
+            XamlRoot = XamlRoot,
+            RequestedTheme = ActualTheme,
+            Title = title.GetLocalized(),
+            Content = picker,
+            PrimaryButtonText = "Settings_Color_Apply".GetLocalized(),
+            SecondaryButtonText = "Settings_Color_Reset".GetLocalized(),
+            CloseButtonText = "Settings_Color_Cancel".GetLocalized(),
+        };
+        OverlayColors WithColor(Windows.UI.Color selected) => button.Name switch
+        {
+            nameof(BackgroundColorButton) => current with { Background = selected },
+            nameof(TextColorButton) => current with { Text = selected },
+            nameof(RatingColorButton) => current with { Rating = selected },
+            nameof(MmrColorButton) => current with { Mmr = selected },
+            _ => throw new InvalidOperationException(),
+        };
+        void Preview(ColorPicker sender, ColorChangedEventArgs args) =>
+            _overlayService.PreviewColors(WithColor(args.NewColor));
+
+        var updated = current;
+        picker.ColorChanged += Preview;
+        try
+        {
+            var result = await dialog.ShowAsync();
+            updated = result switch
+            {
+                ContentDialogResult.Primary => WithColor(picker.Color),
+                ContentDialogResult.Secondary => WithColor(reset),
+                _ => current,
+            };
+        }
+        finally
+        {
+            picker.ColorChanged -= Preview;
+            if (updated == current)
+            {
+                _overlayService.PreviewColors(current);
+            }
+        }
+
+        if (updated == current)
+        {
+            return;
+        }
+
+        try
+        {
+            await ViewModel.SaveColorsAsync(updated);
+        }
+        catch (Exception)
+        {
+            _overlayService.PreviewColors(current);
+            dialog.Content = "Settings_Color_SaveFailed".GetLocalized();
+            dialog.PrimaryButtonText = dialog.SecondaryButtonText = string.Empty;
+            dialog.CloseButtonText = "Settings_Color_Close".GetLocalized();
+            await dialog.ShowAsync();
+        }
     }
 
     private void OnSearchSucceeded(object? sender, EventArgs e)

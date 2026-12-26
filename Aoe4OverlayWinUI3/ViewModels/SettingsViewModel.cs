@@ -6,6 +6,7 @@ using Aoe4OverlayWinUI3.Core.Contracts.Services;
 using Aoe4OverlayWinUI3.Core.Models;
 using Aoe4OverlayWinUI3.Helpers;
 using Aoe4OverlayWinUI3.Messages;
+using Aoe4OverlayWinUI3.Models;
 
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -55,7 +56,10 @@ public partial class SettingsViewModel : ObservableRecipient, IRecipient<Overlay
 
     // 背板设置
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CanEditBackground))]
     public partial int SelectedBackdropIndex { get; set; } = 0;
+
+    public bool CanEditBackground => SelectedBackdropIndex == 0;
 
     // 用户输入的查询内容
     [ObservableProperty]
@@ -128,8 +132,13 @@ public partial class SettingsViewModel : ObservableRecipient, IRecipient<Overlay
         get;
         set;
     }
-    // TODO: 覆盖层颜色设置
+    public OverlayColors Colors => _overlayService.Colors;
 
+    public async Task SaveColorsAsync(OverlayColors colors)
+    {
+        await _overlayService.UpdateColorsAsync(colors);
+        OnPropertyChanged(nameof(Colors));
+    }
 
     // 可用的主题列表
     public ElementTheme[] Themes { get; } = Enum.GetValues<ElementTheme>();
@@ -148,6 +157,7 @@ public partial class SettingsViewModel : ObservableRecipient, IRecipient<Overlay
         VersionDescription = GetVersionDescription();
 
         _overlayService = overlayService;
+        SelectedBackdropIndex = _overlayService.CurrentBackdropIndex;
         HotkeyText = _overlayService.CurrentHotkeyText;
         Task.Run(async () =>
         {
@@ -366,7 +376,10 @@ public partial class SettingsViewModel : ObservableRecipient, IRecipient<Overlay
     // 背板设置变化时通知 Service 更新覆盖层
     partial void OnSelectedBackdropIndexChanged(int value)
     {
-        _overlayService.UpdateBackdrop(value);
+        if (value >= 0 && value != _overlayService.CurrentBackdropIndex)
+        {
+            _overlayService.UpdateBackdrop(value);
+        }
     }
 
 

@@ -1,7 +1,9 @@
 using Aoe4OverlayWinUI3.Contracts.Services;
+using Aoe4OverlayWinUI3.Models;
 using Aoe4OverlayWinUI3.ViewModels;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Media;
 using Windows.Graphics;
 
 // To learn more about WinUI, the WinUI project structure,
@@ -34,6 +36,22 @@ public sealed partial class OverlayWindow : WindowEx
         _themeSelectorService.ThemeChanged += OnThemeChanged;
         Closed += OnClosed;
 
+    }
+
+    public void ApplyTextColors(OverlayColors colors)
+    {
+        SetColor("OverlayTextBrush", colors.Text);
+        SetColor("OverlayRatingBrush", colors.Rating);
+        SetColor("OverlayMmrBrush", colors.Mmr);
+
+        void SetColor(string key, Windows.UI.Color color)
+        {
+            var brush = (SolidColorBrush)RootGrid.Resources[key];
+            if (brush.Color != color)
+            {
+                brush.Color = color;
+            }
+        }
     }
 
     private void OnThemeChanged(object? sender, ElementTheme theme)

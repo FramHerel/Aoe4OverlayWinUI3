@@ -291,6 +291,36 @@
   <data name="Settings_Overlay_SettingsExpander_OverlayBackdrop_ComboBox_Acrylic.Content" xml:space="preserve">
     <value>Acrylic</value>
   </data>
+  <data name="Settings_Overlay_Colors.Header" xml:space="preserve">
+    <value>Overlay colors</value>
+  </data>
+  <data name="Settings_Color_Background.Text" xml:space="preserve">
+    <value>Background</value>
+  </data>
+  <data name="Settings_Color_Text.Text" xml:space="preserve">
+    <value>Text</value>
+  </data>
+  <data name="Settings_Color_Rating.Text" xml:space="preserve">
+    <value>Rating</value>
+  </data>
+  <data name="Settings_Color_Mmr.Text" xml:space="preserve">
+    <value>MMR</value>
+  </data>
+  <data name="Settings_Color_Apply" xml:space="preserve">
+    <value>Apply</value>
+  </data>
+  <data name="Settings_Color_Reset" xml:space="preserve">
+    <value>Reset</value>
+  </data>
+  <data name="Settings_Color_Cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="Settings_Color_SaveFailed" xml:space="preserve">
+    <value>Could not save the overlay color.</value>
+  </data>
+  <data name="Settings_Color_Close" xml:space="preserve">
+    <value>Close</value>
+  </data>
   <data name="Settings_Hotkey_Waiting" xml:space="preserve">
     <value>Press a hotkey…</value>
   </data>

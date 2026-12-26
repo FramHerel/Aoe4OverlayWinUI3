@@ -147,6 +147,50 @@
                                     <ComboBoxItem x:Uid="Settings_Overlay_SettingsExpander_OverlayBackdrop_ComboBox_Acrylic" />
                                 </ComboBox>
                             </toolkit:SettingsCard>
+                            <toolkit:SettingsCard x:Uid="Settings_Overlay_Colors">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <Button x:Name="BackgroundColorButton" Click="OnColorClick" IsEnabled="{x:Bind ViewModel.CanEditBackground, Mode=OneWay}">
+                                        <StackPanel Spacing="4">
+                                            <TextBlock x:Uid="Settings_Color_Background" />
+                                            <Border Height="5" CornerRadius="2">
+                                                <Border.Background>
+                                                    <SolidColorBrush Color="{x:Bind ViewModel.Colors.Background, Mode=OneWay}" />
+                                                </Border.Background>
+                                            </Border>
+                                        </StackPanel>
+                                    </Button>
+                                    <Button x:Name="TextColorButton" Click="OnColorClick">
+                                        <StackPanel Spacing="4">
+                                            <TextBlock x:Uid="Settings_Color_Text" />
+                                            <Border Height="5" CornerRadius="2">
+                                                <Border.Background>
+                                                    <SolidColorBrush Color="{x:Bind ViewModel.Colors.Text, Mode=OneWay}" />
+                                                </Border.Background>
+                                            </Border>
+                                        </StackPanel>
+                                    </Button>
+                                    <Button x:Name="RatingColorButton" Click="OnColorClick">
+                                        <StackPanel Spacing="4">
+                                            <TextBlock x:Uid="Settings_Color_Rating" />
+                                            <Border Height="5" CornerRadius="2">
+                                                <Border.Background>
+                                                    <SolidColorBrush Color="{x:Bind ViewModel.Colors.Rating, Mode=OneWay}" />
+                                                </Border.Background>
+                                            </Border>
+                                        </StackPanel>
+                                    </Button>
+                                    <Button x:Name="MmrColorButton" Click="OnColorClick">
+                                        <StackPanel Spacing="4">
+                                            <TextBlock x:Uid="Settings_Color_Mmr" />
+                                            <Border Height="5" CornerRadius="2">
+                                                <Border.Background>
+                                                    <SolidColorBrush Color="{x:Bind ViewModel.Colors.Mmr, Mode=OneWay}" />
+                                                </Border.Background>
+                                            </Border>
+                                        </StackPanel>
+                                    </Button>
+                                </StackPanel>
+                            </toolkit:SettingsCard>
                         </toolkit:SettingsExpander.Items>
                     </toolkit:SettingsExpander>
                     <!--

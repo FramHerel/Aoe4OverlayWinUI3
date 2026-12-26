@@ -2,6 +2,7 @@
 using Aoe4OverlayWinUI3.Contracts.Services;
 using Aoe4OverlayWinUI3.Core.Models;
 using Aoe4OverlayWinUI3.Messages;
+using Aoe4OverlayWinUI3.Models;
 using Aoe4OverlayWinUI3.Views;
 using CommunityToolkit.Mvvm.Messaging;
 using System.Runtime.InteropServices;
@@ -42,7 +43,8 @@ public class OverlayService : IOverlayService
     private VirtualKey _lastRegisteredKey = VirtualKey.F12;
     private VirtualKeyModifiers _lastRegisteredModifiers = VirtualKeyModifiers.Control;
 
-    private int _currentBackdropIndex = 0;
+    public int CurrentBackdropIndex { get; private set; }
+    public OverlayColors Colors { get; private set; } = new();
 
     private readonly ILocalSettingsService _localSettingsService;
 
@@ -63,7 +65,7 @@ public class OverlayService : IOverlayService
             var savedModifiers = (VirtualKeyModifiers)(await _localSettingsService.ReadSettingAsync<int?>("Hotkey_Modifiers") ?? (int)VirtualKey.Control);
             CurrentHotkeyText = GetHotkeyDisplay(savedKey, savedModifiers);
 
-            _currentBackdropIndex = await _localSettingsService.ReadSettingAsync<int?>("OverlayBackdropIndex") ?? 0;
+            CurrentBackdropIndex = await _localSettingsService.ReadSettingAsync<int?>("OverlayBackdropIndex") ?? 0;
 
             Debug.WriteLine($"[OverlayService] Registering initial hotkey: {CurrentHotkeyText}");
             if (RegisterHotkey("ToggleOverlay", savedKey, savedModifiers))
@@ -80,6 +82,15 @@ public class OverlayService : IOverlayService
         catch (Exception ex)
         {
             Debug.WriteLine($"Failed to initialize OverlayService: {ex}");
+        }
+
+        try
+        {
+            Colors = await _localSettingsService.ReadSettingAsync<OverlayColors>("OverlayColors") ?? new();
+        }
+        catch (Exception)
+        {
+            Debug.WriteLine("Unable to load overlay colors. Using defaults.");
         }
     }
 
@@ -114,7 +125,8 @@ public class OverlayService : IOverlayService
             SetOverlayEditMode(false);
 
             // 应用当前背板风格
-            UpdateBackdrop(_currentBackdropIndex);
+            ApplyBackdrop();
+            _overlayWindow.ApplyTextColors(Colors);
 
             // --- 显示窗口 ---
             _overlayWindow.Show();
@@ -151,20 +163,42 @@ public class OverlayService : IOverlayService
     // 更新背板风格的方法
     public void UpdateBackdrop(int value)
     {
-        _currentBackdropIndex = value;
+        CurrentBackdropIndex = value;
         _ = _localSettingsService.SaveSettingAsync("OverlayBackdropIndex", value);
+        ApplyBackdrop();
+    }
 
+    public void PreviewColors(OverlayColors colors)
+    {
         if (_overlayWindow == null)
         {
             return;
         }
 
-        // #80000000 对应：A=128, R=0, G=0, B=0
-        var currentColor = Microsoft.UI.ColorHelper.FromArgb(128, 0, 0, 0);
-
-        _overlayWindow.SystemBackdrop = value switch
+        if (_overlayWindow.SystemBackdrop is TransparentTintBackdrop backdrop && backdrop.TintColor != colors.Background)
         {
-            0 => new TransparentTintBackdrop { TintColor = currentColor },
+            backdrop.TintColor = colors.Background;
+        }
+        _overlayWindow.ApplyTextColors(colors);
+    }
+
+    public async Task UpdateColorsAsync(OverlayColors colors)
+    {
+        await _localSettingsService.SaveSettingAsync("OverlayColors", colors);
+        Colors = colors;
+        PreviewColors(colors);
+    }
+
+    private void ApplyBackdrop()
+    {
+        if (_overlayWindow == null)
+        {
+            return;
+        }
+
+        _overlayWindow.SystemBackdrop = CurrentBackdropIndex switch
+        {
+            0 => new TransparentTintBackdrop { TintColor = Colors.Background },
             1 => new MicaBackdrop(),
             2 => new DesktopAcrylicBackdrop(),
             _ => null
