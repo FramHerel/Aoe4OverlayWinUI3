@@ -105,21 +105,28 @@
                     <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
 
-                <StackPanel Grid.Column="0">
-                    <TextBlock
-                        Margin="0,0,0,8"
-                        FontSize="11"
-                        FontWeight="Bold"
-                        Foreground="{StaticResource OverlayTextBrush}"
-                        Opacity="0.5"
-                        Text="TEAM 1" />
-                    <ItemsControl
-                        Foreground="{StaticResource OverlayTextBrush}"
-                        ItemTemplate="{StaticResource PlayerItemTemplate}"
-                        ItemsSource="{x:Bind ViewModel.CurrentMatch.Teams[0], Mode=OneWay, FallbackValue={x:Null}}" />
-                </StackPanel>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
 
                 <TextBlock
+                    Grid.Column="0"
+                    Margin="0,0,0,8"
+                    FontSize="11"
+                    FontWeight="Bold"
+                    Foreground="{StaticResource OverlayTextBrush}"
+                    Opacity="0.5"
+                    Text="TEAM 1" />
+                <ItemsControl
+                    Grid.Row="1"
+                    Grid.Column="0"
+                    Foreground="{StaticResource OverlayTextBrush}"
+                    ItemTemplate="{StaticResource PlayerItemTemplate}"
+                    ItemsSource="{x:Bind ViewModel.CurrentMatch.Teams[0], Mode=OneWay, FallbackValue={x:Null}}" />
+
+                <TextBlock
+                    Grid.Row="1"
                     Grid.Column="1"
                     VerticalAlignment="Center"
                     FontSize="18"
@@ -127,20 +134,21 @@
                     Foreground="{StaticResource OverlayTextBrush}"
                     Text="VS" />
 
-                <StackPanel Grid.Column="2">
-                    <TextBlock
-                        Margin="0,0,0,8"
-                        HorizontalAlignment="Right"
-                        FontSize="11"
-                        FontWeight="Bold"
-                        Foreground="{StaticResource OverlayTextBrush}"
-                        Opacity="0.5"
-                        Text="TEAM 2" />
-                    <ItemsControl
-                        Foreground="{StaticResource OverlayTextBrush}"
-                        ItemTemplate="{StaticResource PlayerItemTemplate}"
-                        ItemsSource="{x:Bind ViewModel.CurrentMatch.Teams[1], Mode=OneWay, FallbackValue={x:Null}}" />
-                </StackPanel>
+                <TextBlock
+                    Grid.Column="2"
+                    Margin="0,0,0,8"
+                    HorizontalAlignment="Right"
+                    FontSize="11"
+                    FontWeight="Bold"
+                    Foreground="{StaticResource OverlayTextBrush}"
+                    Opacity="0.5"
+                    Text="TEAM 2" />
+                <ItemsControl
+                    Grid.Row="1"
+                    Grid.Column="2"
+                    Foreground="{StaticResource OverlayTextBrush}"
+                    ItemTemplate="{StaticResource PlayerItemTemplate}"
+                    ItemsSource="{x:Bind ViewModel.CurrentMatch.Teams[1], Mode=OneWay, FallbackValue={x:Null}}" />
             </Grid>
             <TextBlock
                 Margin="52,0"
