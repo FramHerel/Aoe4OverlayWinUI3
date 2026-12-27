@@ -19,7 +19,6 @@
     </Page.Resources>
 
     <!--  TODO: 添加国旗显示  -->
-    <!--  TODO: 更改 Profile ID 显示方式  -->
 
     <Grid x:Name="ContentArea">
         <ProgressRing
@@ -95,21 +94,22 @@
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
                 </Grid>
-                <!--  分割线  -->
-                <Rectangle Height="1" Fill="{ThemeResource SystemControlBackgroundBaseLowBrush}" />
 
                 <!--  账户信息  -->
-                <ItemsControl>
-                    <ItemsControl.ItemsPanel>
-                        <ItemsPanelTemplate>
-                            <StackPanel Spacing="12" />
-                        </ItemsPanelTemplate>
-                    </ItemsControl.ItemsPanel>
-                    <ItemsControl.Items>
+                <StackPanel Spacing="8">
+                    <TextBlock x:Uid="Profile_AccountHeader" Style="{StaticResource BodyStrongTextBlockStyle}" />
+                    <StackPanel
+                        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                        BorderThickness="1"
+                        CornerRadius="{ThemeResource ControlCornerRadius}"
+                        Typography.NumeralAlignment="Tabular">
                         <toolkit:SettingsCard
                             x:Uid="Profile_CopyProfileId"
+                            Padding="16,12"
+                            BorderThickness="0"
                             Click="OnCopyId"
                             Content="{x:Bind ViewModel.ProfileIdText, Mode=OneWay}"
+                            CornerRadius="0"
                             Header="Profile ID"
                             IsClickEnabled="{x:Bind local:ProfilePage.CanCopy(ViewModel.ProfileIdText), Mode=OneWay}">
                             <toolkit:SettingsCard.ActionIcon>
@@ -118,22 +118,30 @@
                         </toolkit:SettingsCard>
                         <toolkit:SettingsCard
                             x:Uid="Profile_CopySteamId"
+                            Padding="16,12"
+                            BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}"
+                            BorderThickness="0,1,0,0"
                             Click="OnCopyId"
                             Content="{x:Bind ViewModel.SteamIdText, Mode=OneWay}"
+                            CornerRadius="0"
                             Header="Steam ID"
-                            IsClickEnabled="{x:Bind local:ProfilePage.CanCopy(ViewModel.SteamIdText), Mode=OneWay}">
+                            IsClickEnabled="True"
+                            Visibility="{x:Bind ViewModel.HasSteamId, Mode=OneWay}">
                             <toolkit:SettingsCard.ActionIcon>
                                 <FontIcon Glyph="&#xE8C8;" />
                             </toolkit:SettingsCard.ActionIcon>
                         </toolkit:SettingsCard>
-                        <!--  超链接到 AoE4World 主页  -->
-                        <HyperlinkButton
-                            x:Uid="Profile_HyperlinkButton"
-                            Margin="4,0,0,0"
-                            Foreground="{ThemeResource SystemAccentColor}"
-                            NavigateUri="{x:Bind ViewModel.Player.SafeSiteUrl, Mode=OneWay, FallbackValue='https://aoe4world.com'}" />
-                    </ItemsControl.Items>
-                </ItemsControl>
+                    </StackPanel>
+                    <HyperlinkButton
+                        Padding="0,4"
+                        HorizontalAlignment="Left"
+                        NavigateUri="{x:Bind ViewModel.Player.SafeSiteUrl, Mode=OneWay, FallbackValue='https://aoe4world.com'}">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <TextBlock x:Uid="Profile_WorldLink" />
+                            <FontIcon FontSize="12" Glyph="&#xE8A7;" />
+                        </StackPanel>
+                    </HyperlinkButton>
+                </StackPanel>
 
             </StackPanel>
         </ScrollViewer>

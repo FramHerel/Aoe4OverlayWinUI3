@@ -155,6 +155,11 @@ public partial class OverlayViewModel : ObservableRecipient, IDisposable
             }
 
             CurrentMatch = match;
+            if (long.TryParse(profileId, out var id) &&
+                match?.Teams?.SelectMany(team => team).FirstOrDefault(p => p.ProfileId == id) is { } player)
+            {
+                StrongReferenceMessenger.Default.Send(new ProfileUpdatedMessage(player));
+            }
             _lastUpdated = DateTime.Now;
             StatusMessage = match == null ? "Overlay_NoMatch".GetLocalized() : string.Empty;
         }

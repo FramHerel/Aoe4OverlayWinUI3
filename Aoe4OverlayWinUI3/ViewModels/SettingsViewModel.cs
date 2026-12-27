@@ -7,6 +7,7 @@ using Aoe4OverlayWinUI3.Core.Models;
 using Aoe4OverlayWinUI3.Helpers;
 using Aoe4OverlayWinUI3.Messages;
 using Aoe4OverlayWinUI3.Models;
+using Aoe4OverlayWinUI3.Services;
 
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -34,6 +35,7 @@ public partial class SettingsViewModel : ObservableRecipient, IRecipient<Overlay
     private readonly IAoe4ApiService _aoe4ApiService;
     // 注入本地设置服务
     private readonly ILocalSettingsService _localSettingsService;
+    private readonly PlayerProfileCache _profileCache;
     // 注入主题选择服务
     private readonly IThemeSelectorService _themeSelectorService;
     // 注入覆盖层服务
@@ -150,8 +152,10 @@ public partial class SettingsViewModel : ObservableRecipient, IRecipient<Overlay
     }
 
     // 构造函数，注入服务并初始化属性
-    public SettingsViewModel(IThemeSelectorService themeSelectorService, IAoe4ApiService aoe4ApiService, ILocalSettingsService localSettingsService, IOverlayService overlayService)
+    public SettingsViewModel(IThemeSelectorService themeSelectorService, IAoe4ApiService aoe4ApiService,
+        ILocalSettingsService localSettingsService, IOverlayService overlayService, PlayerProfileCache profileCache)
     {
+        _profileCache = profileCache;
         _themeSelectorService = themeSelectorService;
         ElementTheme = _themeSelectorService.Theme;
         VersionDescription = GetVersionDescription();
@@ -248,10 +252,12 @@ public partial class SettingsViewModel : ObservableRecipient, IRecipient<Overlay
             }
 
             await _localSettingsService.SaveSettingAsync("SavedProfileId", result.ProfileId.ToString());
+            var saveProfile = _profileCache.SaveAsync(result);
             Player = result;
             HasSavedProfile = true;
             AccountDescription = $"{result.Name} · ID {result.ProfileId}";
             StrongReferenceMessenger.Default.Send(new PlayerChangedMessage(result));
+            await saveProfile;
             return true;
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested)
@@ -309,6 +315,7 @@ public partial class SettingsViewModel : ObservableRecipient, IRecipient<Overlay
         HasSearchError = false;
         AccountDescription = "Settings_Account_Unbound".GetLocalized();
         StrongReferenceMessenger.Default.Send(new PlayerChangedMessage(Value: null));
+        await _profileCache.SaveAsync(null);
     }
 
     public void Receive(OverlayStatusChangedMessage message)
@@ -373,6 +380,17 @@ public partial class SettingsViewModel : ObservableRecipient, IRecipient<Overlay
             if (string.IsNullOrEmpty(SearchQuery) || SearchQuery == savedId)
             {
                 SearchQuery = savedId;
+                var cached = long.TryParse(savedId, out var id) ? await _profileCache.ReadAsync(id) : null;
+                if (ct.IsCancellationRequested || IsLoading || Player != null || !HasSavedProfile || SearchQuery != savedId)
+                {
+                    return;
+                }
+                if (cached != null)
+                {
+                    Player = cached;
+                    AccountDescription = $"{cached.Name} · ID {cached.ProfileId}";
+                    return;
+                }
                 await SearchAndBindAsync(ct);
             }
         }

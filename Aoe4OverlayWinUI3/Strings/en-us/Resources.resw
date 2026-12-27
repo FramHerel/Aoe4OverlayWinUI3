@@ -345,8 +345,11 @@
   <data name="Profile_CopySteamId.ActionIconToolTip" xml:space="preserve">
     <value>Copy Steam ID</value>
   </data>
-  <data name="Profile_HyperlinkButton.Content" xml:space="preserve">
-    <value>View detailed statistics on Aoe4World</value>
+  <data name="Profile_AccountHeader.Text" xml:space="preserve">
+    <value>Account information</value>
+  </data>
+  <data name="Profile_WorldLink.Text" xml:space="preserve">
+    <value>View profile on AoE4 World</value>
   </data>
   <data name="GamesList_NoAccount_Title.Text" xml:space="preserve">
     <value>No account bound</value>

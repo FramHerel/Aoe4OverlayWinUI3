@@ -24,6 +24,7 @@
 
   <!-- 直接测试应用的 ViewModel，避免在离线测试中启动 WinUI 窗口。 -->
   <ItemGroup>
+    <Compile Include="..\Aoe4OverlayWinUI3\Services\PlayerProfileCache.cs" Link="App\%(Filename)%(Extension)" />
     <Compile Include="..\Aoe4OverlayWinUI3\ViewModels\GameItemViewModel.cs" Link="App\%(Filename)%(Extension)" />
     <Compile Include="..\Aoe4OverlayWinUI3\ViewModels\GamesListViewModel.cs" Link="App\%(Filename)%(Extension)" />
     <Compile Include="..\Aoe4OverlayWinUI3\ViewModels\OverlayViewModel.cs" Link="App\%(Filename)%(Extension)" />

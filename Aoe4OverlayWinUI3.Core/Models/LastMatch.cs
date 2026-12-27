@@ -44,6 +44,12 @@ public class LastMatch
 }
 public class LastMatchPlayer
 {
+    [JsonPropertyName("steam_id")]
+    public string? SteamId { get; set; }
+
+    [JsonPropertyName("avatars")]
+    public PlayerAvatars? Avatars { get; set; }
+
     [JsonPropertyName("name")]
     public string? Name
     {

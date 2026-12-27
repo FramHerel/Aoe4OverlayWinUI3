@@ -68,7 +68,9 @@ public sealed record PlayerAvatars(
     [property: JsonPropertyName("medium")] string? Medium,
     [property: JsonPropertyName("small")] string? Small);
 
-public sealed record ProfileMode([property: JsonPropertyName("rank_level")] string? RankLevel);
+public sealed record ProfileMode(
+    [property: JsonPropertyName("rank_level")] string? RankLevel,
+    [property: JsonPropertyName("rating")] int? Rating = null);
 
 public sealed record ProfileRank(bool IsTeam, string Tier, int Level)
 {

@@ -345,8 +345,11 @@
   <data name="Profile_CopySteamId.ActionIconToolTip" xml:space="preserve">
     <value>复制 Steam ID</value>
   </data>
-  <data name="Profile_HyperlinkButton.Content" xml:space="preserve">
-    <value>在 Aoe4 World 上查看详细资料</value>
+  <data name="Profile_AccountHeader.Text" xml:space="preserve">
+    <value>账户信息</value>
+  </data>
+  <data name="Profile_WorldLink.Text" xml:space="preserve">
+    <value>在 AoE4 World 上查看个人资料</value>
   </data>
   <data name="GamesList_NoAccount_Title.Text" xml:space="preserve">
     <value>尚未绑定账户</value>

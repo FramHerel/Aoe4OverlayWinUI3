@@ -2,6 +2,7 @@ using Aoe4OverlayWinUI3.Contracts.Services;
 using Aoe4OverlayWinUI3.Core.Contracts.Services;
 using Aoe4OverlayWinUI3.Core.Models;
 using Aoe4OverlayWinUI3.Messages;
+using Aoe4OverlayWinUI3.Services;
 using Aoe4OverlayWinUI3.ViewModels;
 using CommunityToolkit.Mvvm.Messaging;
 using Microsoft.UI.Dispatching;
@@ -91,7 +92,7 @@ public sealed class PlayerBindingTests : IDisposable
     [Fact]
     public async Task Profile_ReusesAvatarWhenReturningOrRefreshingSamePlayer()
     {
-        var profile = new ProfileViewModel(_api, _settings) { Player = WithAvatar(1, "a.jpg") };
+        var profile = new ProfileViewModel(_settings, new PlayerProfileCache(_settings)) { Player = WithAvatar(1, "a.jpg") };
         try
         {
             var avatar = profile.Avatar;
@@ -108,9 +109,152 @@ public sealed class PlayerBindingTests : IDisposable
     }
 
     [Fact]
+    public async Task Profile_RestoresSavedDetailsAndPersistsOnlyChangedRatings()
+    {
+        var player = WithAvatar(1, "a.jpg");
+        player.Name = "Player";
+        player.Country = "cn";
+        player.SteamId = "123";
+        player.SiteUrl = "https://aoe4world.com/players/1";
+        player.Leaderboards = new()
+        {
+            ["rm_1v1"] = new ProfileMode("gold_3", 1100),
+            ["rm_team"] = new ProfileMode("diamond_2", 1350)
+        };
+        await new PlayerProfileCache(_settings).SaveAsync(player);
+        var cache = new PlayerProfileCache(_settings);
+        var profile = new ProfileViewModel(_settings, cache);
+        try
+        {
+            await profile.OnNavigatedTo();
+            Assert.Equal(player.Name, profile.Player!.Name);
+            Assert.Equal(player.Country, profile.Player.Country);
+            Assert.Equal(player.SteamId, profile.SteamIdText);
+            Assert.Equal(player.SafeSiteUrl, profile.Player.SafeSiteUrl);
+            Assert.Equal(player.AvatarUri, profile.Avatar?.UriSource);
+            Assert.Equal(2, profile.Player.Ranks.Count());
+            var update = new ProfileUpdatedMessage(new LastMatchPlayer
+            {
+                ProfileId = 1,
+                Modes = new() { ["rm_solo"] = new ModeDetail { Rating = 1115 } }
+            });
+            StrongReferenceMessenger.Default.Send(update);
+            StrongReferenceMessenger.Default.Send(update);
+            Assert.Equal(2, _settings.Writes);
+            var saved = await cache.ReadAsync(1);
+            Assert.Equal(new ProfileMode("gold_3", 1115), saved!.Modes!["rm_solo"]);
+            Assert.Equal(new ProfileMode("diamond_2", 1350), saved.Modes["rm_team"]);
+        }
+        finally
+        {
+            StrongReferenceMessenger.Default.UnregisterAll(profile);
+        }
+    }
+
+    [Fact]
+    public async Task Profile_CacheIsReplacedOnSwitchAndRemovedOnUnbind()
+    {
+        var cache = new PlayerProfileCache(_settings);
+        await cache.SaveAsync(WithAvatar(1, "a.jpg"));
+        Assert.Null(await cache.ReadAsync(2));
+        await cache.SaveAsync(WithAvatar(2, "b.jpg"));
+        Assert.Null(await cache.ReadAsync(1));
+        Assert.NotNull(await cache.ReadAsync(2));
+        await cache.SaveAsync(null);
+        Assert.Null(await cache.ReadAsync(2));
+        Assert.Null(_settings.Snapshot);
+    }
+
+    [Fact]
+    public async Task Profile_CorruptCacheFallsBackToSavedId()
+    {
+        _settings.Snapshot = "{";
+        var profile = new ProfileViewModel(_settings, new PlayerProfileCache(_settings));
+        try
+        {
+            await profile.OnNavigatedTo();
+            Assert.Equal("1", profile.ProfileIdText);
+            Assert.False(profile.HasLoadError);
+        }
+        finally
+        {
+            StrongReferenceMessenger.Default.UnregisterAll(profile);
+        }
+    }
+
+    [Fact]
+    public async Task Profile_ReopeningUsesSavedIdAndExistingOverlayResponse()
+    {
+        var profile = new ProfileViewModel(_settings, new PlayerProfileCache(_settings));
+        try
+        {
+            await profile.OnNavigatedTo();
+            Assert.Equal("1", profile.ProfileIdText);
+            Assert.Empty(profile.Player!.Ranks);
+            var calls = 0;
+            _api.Match = (_, _) =>
+            {
+                calls++;
+                return Task.FromResult<LastMatch?>(new LastMatch
+                {
+                    Teams = [[new LastMatchPlayer { ProfileId = 2 }], [new LastMatchPlayer
+                    {
+                        ProfileId = 1,
+                        Name = "Player",
+                        Modes = new() { ["rm_solo"] = new ModeDetail { RankLevel = "gold_3" } }
+                    }]]
+                });
+            };
+            using var overlay = new OverlayViewModel(_api, _settings);
+            await profile.OnNavigatedTo();
+            Assert.Equal(1, calls);
+            Assert.Equal("Player", profile.Player.Name);
+            Assert.Equal(new ProfileRank(false, "gold", 3), Assert.Single(profile.Player.Ranks));
+        }
+        finally
+        {
+            StrongReferenceMessenger.Default.UnregisterAll(profile);
+        }
+    }
+
+    [Fact]
+    public void Profile_PartialUpdatesKeepOtherRanksAndIgnorePreviousPlayer()
+    {
+        var profile = new ProfileViewModel(_settings, new PlayerProfileCache(_settings));
+        try
+        {
+            var player = WithAvatar(1, "a.jpg");
+            player.Leaderboards = new() { ["rm_team"] = new ProfileMode("diamond_2") };
+            profile.Player = player;
+            var avatar = profile.Avatar;
+            var update = new ProfileUpdatedMessage(new LastMatchPlayer
+            {
+                ProfileId = 1,
+                Modes = new() { ["rm_1v1"] = new ModeDetail { RankLevel = "gold_3" } }
+            });
+            StrongReferenceMessenger.Default.Send(update);
+            Assert.Same(avatar, profile.Avatar);
+            Assert.Equal(2, profile.Player!.Ranks.Count());
+            var cached = profile.Player;
+            StrongReferenceMessenger.Default.Send(update);
+            Assert.Same(cached, profile.Player);
+            Bind(2);
+            StrongReferenceMessenger.Default.Send(update);
+            Assert.Empty(profile.Player!.Ranks);
+            Bind(null);
+            StrongReferenceMessenger.Default.Send(update);
+            Assert.Null(profile.Player);
+        }
+        finally
+        {
+            StrongReferenceMessenger.Default.UnregisterAll(profile);
+        }
+    }
+
+    [Fact]
     public void Profile_InvalidatesAvatarOnUrlChangePlayerSwitchAndUnbinding()
     {
-        var profile = new ProfileViewModel(_api, _settings) { Player = WithAvatar(1, "a.jpg") };
+        var profile = new ProfileViewModel(_settings, new PlayerProfileCache(_settings)) { Player = WithAvatar(1, "a.jpg") };
         try
         {
             var first = profile.Avatar;
@@ -138,14 +282,16 @@ public sealed class PlayerBindingTests : IDisposable
     }
 
     [Fact]
-    public void Profile_FailedAvatarCanBeRetriedOnNextAccess()
+    public void Profile_FailedAvatarRetriesOnlyAfterPlayerUpdate()
     {
-        var profile = new ProfileViewModel(_api, _settings) { Player = WithAvatar(1, "a.jpg") };
+        var profile = new ProfileViewModel(_settings, new PlayerProfileCache(_settings)) { Player = WithAvatar(1, "a.jpg") };
         try
         {
             var failed = profile.Avatar;
             Assert.NotNull(failed);
             failed.Fail();
+            Assert.Null(profile.Avatar);
+            profile.Player = WithAvatar(1, "a.jpg");
             var retry = profile.Avatar;
             Assert.NotNull(retry);
             Assert.NotSame(failed, retry);
@@ -160,21 +306,24 @@ public sealed class PlayerBindingTests : IDisposable
     [Fact]
     public void Profile_CopyValuesFollowPlayerChangesAndUnbinding()
     {
-        var profile = new ProfileViewModel(_api, _settings);
+        var profile = new ProfileViewModel(_settings, new PlayerProfileCache(_settings));
         try
         {
             var player = new Player { ProfileId = 12345, SteamId = " 00123456789012345 " };
             StrongReferenceMessenger.Default.Send(new PlayerChangedMessage(player));
             Assert.Equal("12345", profile.ProfileIdText);
             Assert.Equal("00123456789012345", profile.SteamIdText);
+            Assert.True(profile.HasSteamId);
 
             Bind(678);
             Assert.Equal("678", profile.ProfileIdText);
             Assert.Empty(profile.SteamIdText);
+            Assert.False(profile.HasSteamId);
 
             Bind(null);
             Assert.Empty(profile.ProfileIdText);
             Assert.Empty(profile.SteamIdText);
+            Assert.False(profile.HasSteamId);
         }
         finally
         {
@@ -185,7 +334,7 @@ public sealed class PlayerBindingTests : IDisposable
     [Fact]
     public void Profile_SwitchingFromIdToNameSearchUpdatesRanks()
     {
-        var profile = new ProfileViewModel(_api, _settings);
+        var profile = new ProfileViewModel(_settings, new PlayerProfileCache(_settings));
         try
         {
             var first = JsonSerializer.Deserialize<Player>("""
@@ -211,14 +360,16 @@ public sealed class PlayerBindingTests : IDisposable
     }
 
     [Fact]
-    public async Task Profile_UnbindingIgnoresLatePlayerResponse()
+    public async Task Profile_UnbindingIgnoresLateSettingsRead()
     {
-        var profile = new ProfileViewModel(_api, _settings);
+        var profile = new ProfileViewModel(_settings, new PlayerProfileCache(_settings));
         try
         {
+            var saved = new TaskCompletionSource<string?>();
+            _settings.PendingRead = saved.Task;
             var pending = profile.OnNavigatedTo();
             Bind(null);
-            _api.Profile.SetResult(new Player { ProfileId = 1 });
+            saved.SetResult("1");
             await pending;
             Assert.Null(profile.Player);
             Assert.True(profile.ShowNoAccount);
@@ -344,23 +495,40 @@ public sealed class PlayerBindingTests : IDisposable
     {
         public string? Id { get; set; } = "1";
         public Task<string?>? PendingRead { get; set; }
+        public string? Snapshot { get; set; }
+        public int Writes { get; private set; }
 
         public Task<T?> ReadSettingAsync<T>(string key)
         {
+            if (key == "SavedPlayerProfile")
+            {
+                return Task.FromResult(Snapshot == null ? default : Newtonsoft.Json.JsonConvert.DeserializeObject<T>(Snapshot));
+            }
             Assert.Equal("SavedProfileId", key);
             return (Task<T?>)(object)(PendingRead ?? Task.FromResult(Id));
         }
-        public Task SaveSettingAsync<T>(string key, T value) => throw new NotSupportedException();
-        public Task RemoveSettingAsync(string key) => throw new NotSupportedException();
+        public Task SaveSettingAsync<T>(string key, T value)
+        {
+            Assert.Equal("SavedPlayerProfile", key);
+            Snapshot = Newtonsoft.Json.JsonConvert.SerializeObject(value);
+            Writes++;
+            return Task.CompletedTask;
+        }
+
+        public Task RemoveSettingAsync(string key)
+        {
+            Assert.Equal("SavedPlayerProfile", key);
+            Snapshot = null;
+            return Task.CompletedTask;
+        }
     }
 
     private sealed class TestApi : IAoe4ApiService
     {
-        public TaskCompletionSource<Player?> Profile { get; } = new();
         public Func<string, CancellationToken, Task<List<GameMatch>>> History { get; set; } = null!;
         public Func<string, CancellationToken, Task<LastMatch?>> Match { get; set; } = null!;
 
-        public Task<Player?> GetPlayerAsync(string profileId, CancellationToken ct) => Profile.Task;
+        public Task<Player?> GetPlayerAsync(string profileId, CancellationToken ct) => throw new NotSupportedException();
         public Task<Player?> SearchPlayerAsync(string query, CancellationToken ct) => throw new NotSupportedException();
         public Task<List<GameMatch>> GetMatchHistoryAsync(string profileId, int limit, CancellationToken ct) => History(profileId, ct);
         public Task<LastMatch?> GetLastMatchAsync(string profileId, CancellationToken ct) => Match(profileId, ct);
