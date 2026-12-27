@@ -277,7 +277,7 @@
     <value>应用主题</value>
   </data>
   <data name="Settings_Overlay_SettingsExpander_OverlayEditable.Header" xml:space="preserve">
-    <value>启用或禁用覆盖层调整模式</value>
+    <value>允许移动覆盖层并调整大小</value>
   </data>
   <data name="Settings_Overlay_SettingsExpander_OverlayHotkey.Header" xml:space="preserve">
     <value>启用或禁用覆盖层的快捷键</value>
@@ -295,13 +295,13 @@
     <value>亚克力</value>
   </data>
   <data name="Settings_Overlay_Colors.Header" xml:space="preserve">
-    <value>覆盖层颜色</value>
+    <value>调整覆盖层配色</value>
   </data>
   <data name="Settings_Color_Background.Text" xml:space="preserve">
     <value>背景</value>
   </data>
   <data name="Settings_Color_Text.Text" xml:space="preserve">
-    <value>文字</value>
+    <value>文本</value>
   </data>
   <data name="Settings_Color_Rating.Text" xml:space="preserve">
     <value>排位分数</value>

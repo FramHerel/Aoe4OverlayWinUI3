@@ -214,11 +214,11 @@ public class OverlayService : IOverlayService
             return;
         }
 
+        _overlayWindow.ShowEditModeBorder(isEditing);
         if (isEditing)
         {
             // 切换鼠标穿透状态
             SetIsClickThrough(false);
-            // 显示边框和标题栏
             if (_overlayWindow.AppWindow.Presenter is OverlappedPresenter presenter)
             {
                 presenter.IsResizable = true;

@@ -151,5 +151,18 @@
                 Text="{x:Bind ViewModel.StatusMessage, Mode=OneWay}"
                 TextTrimming="CharacterEllipsis" />
         </Grid>
+        <Border
+            x:Name="EditModeBorder"
+            Grid.RowSpan="2"
+            Margin="2"
+            BorderBrush="{ThemeResource AccentFillColorDefaultBrush}"
+            BorderThickness="2"
+            CornerRadius="6"
+            IsHitTestVisible="False"
+            Opacity="0">
+            <Border.OpacityTransition>
+                <ScalarTransition Duration="0:0:0.15" />
+            </Border.OpacityTransition>
+        </Border>
     </Grid>
 </windowex:WindowEx>

@@ -277,7 +277,7 @@
     <value>App theme</value>
   </data>
   <data name="Settings_Overlay_SettingsExpander_OverlayEditable.Header" xml:space="preserve">
-    <value>Enable or disable overlay edit mode</value>
+    <value>Allow moving and resizing the overlay</value>
   </data>
   <data name="Settings_Overlay_SettingsExpander_OverlayHotkey.Header" xml:space="preserve">
     <value>Overlay Toggle Hotkey</value>
@@ -295,7 +295,7 @@
     <value>Acrylic</value>
   </data>
   <data name="Settings_Overlay_Colors.Header" xml:space="preserve">
-    <value>Overlay colors</value>
+    <value>Customize overlay colors</value>
   </data>
   <data name="Settings_Color_Background.Text" xml:space="preserve">
     <value>Background</value>

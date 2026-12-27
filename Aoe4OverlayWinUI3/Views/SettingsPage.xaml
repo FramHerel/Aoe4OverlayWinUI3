@@ -24,6 +24,14 @@
 
         <x:Double x:Key="SettingsCardSpacing">4</x:Double>
 
+        <Style x:Key="ColorSwatchStyle" TargetType="Border">
+            <Setter Property="Width" Value="16" />
+            <Setter Property="Height" Value="16" />
+            <Setter Property="CornerRadius" Value="4" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="BorderBrush" Value="{ThemeResource ControlStrongStrokeColorDefaultBrush}" />
+        </Style>
+
         <!--  Style (inc. the correct spacing) of a section header  -->
         <Style
             x:Key="SettingsSectionHeaderTextBlockStyle"
@@ -170,44 +178,57 @@
                             </toolkit:SettingsCard>
                             <toolkit:SettingsCard x:Uid="Settings_Overlay_Colors">
                                 <StackPanel Orientation="Horizontal" Spacing="8">
-                                    <Button x:Name="BackgroundColorButton" Click="OnColorClick" IsEnabled="{x:Bind ViewModel.CanEditBackground, Mode=OneWay}">
-                                        <StackPanel Spacing="4">
-                                            <TextBlock x:Uid="Settings_Color_Background" />
-                                            <Border Height="5" CornerRadius="2">
+                                    <Button
+                                        x:Name="BackgroundColorButton"
+                                        AutomationProperties.LabeledBy="{x:Bind BackgroundColorLabel}"
+                                        Click="OnColorClick"
+                                        IsEnabled="{x:Bind ViewModel.CanEditBackground, Mode=OneWay}">
+                                        <StackPanel Orientation="Horizontal" Spacing="8">
+                                            <Border Style="{StaticResource ColorSwatchStyle}">
                                                 <Border.Background>
                                                     <SolidColorBrush Color="{x:Bind ViewModel.Colors.Background, Mode=OneWay}" />
                                                 </Border.Background>
                                             </Border>
+                                            <TextBlock x:Name="BackgroundColorLabel" x:Uid="Settings_Color_Background" />
                                         </StackPanel>
                                     </Button>
-                                    <Button x:Name="TextColorButton" Click="OnColorClick">
-                                        <StackPanel Spacing="4">
-                                            <TextBlock x:Uid="Settings_Color_Text" />
-                                            <Border Height="5" CornerRadius="2">
+                                    <Button
+                                        x:Name="TextColorButton"
+                                        AutomationProperties.LabeledBy="{x:Bind TextColorLabel}"
+                                        Click="OnColorClick">
+                                        <StackPanel Orientation="Horizontal" Spacing="8">
+                                            <Border Style="{StaticResource ColorSwatchStyle}">
                                                 <Border.Background>
                                                     <SolidColorBrush Color="{x:Bind ViewModel.Colors.Text, Mode=OneWay}" />
                                                 </Border.Background>
                                             </Border>
+                                            <TextBlock x:Name="TextColorLabel" x:Uid="Settings_Color_Text" />
                                         </StackPanel>
                                     </Button>
-                                    <Button x:Name="RatingColorButton" Click="OnColorClick">
-                                        <StackPanel Spacing="4">
-                                            <TextBlock x:Uid="Settings_Color_Rating" />
-                                            <Border Height="5" CornerRadius="2">
+                                    <Button
+                                        x:Name="RatingColorButton"
+                                        AutomationProperties.LabeledBy="{x:Bind RatingColorLabel}"
+                                        Click="OnColorClick">
+                                        <StackPanel Orientation="Horizontal" Spacing="8">
+                                            <Border Style="{StaticResource ColorSwatchStyle}">
                                                 <Border.Background>
                                                     <SolidColorBrush Color="{x:Bind ViewModel.Colors.Rating, Mode=OneWay}" />
                                                 </Border.Background>
                                             </Border>
+                                            <TextBlock x:Name="RatingColorLabel" x:Uid="Settings_Color_Rating" />
                                         </StackPanel>
                                     </Button>
-                                    <Button x:Name="MmrColorButton" Click="OnColorClick">
-                                        <StackPanel Spacing="4">
-                                            <TextBlock x:Uid="Settings_Color_Mmr" />
-                                            <Border Height="5" CornerRadius="2">
+                                    <Button
+                                        x:Name="MmrColorButton"
+                                        AutomationProperties.LabeledBy="{x:Bind MmrColorLabel}"
+                                        Click="OnColorClick">
+                                        <StackPanel Orientation="Horizontal" Spacing="8">
+                                            <Border Style="{StaticResource ColorSwatchStyle}">
                                                 <Border.Background>
                                                     <SolidColorBrush Color="{x:Bind ViewModel.Colors.Mmr, Mode=OneWay}" />
                                                 </Border.Background>
                                             </Border>
+                                            <TextBlock x:Name="MmrColorLabel" x:Uid="Settings_Color_Mmr" />
                                         </StackPanel>
                                     </Button>
                                 </StackPanel>

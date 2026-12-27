@@ -38,6 +38,8 @@ public sealed partial class OverlayWindow : WindowEx
 
     }
 
+    public void ShowEditModeBorder(bool visible) => EditModeBorder.Opacity = visible ? 1 : 0;
+
     public void ApplyTextColors(OverlayColors colors)
     {
         SetColor("OverlayTextBrush", colors.Text);
