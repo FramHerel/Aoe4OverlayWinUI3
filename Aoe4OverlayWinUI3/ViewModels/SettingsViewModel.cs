@@ -58,6 +58,9 @@ public partial class SettingsViewModel : ObservableRecipient, IRecipient<Overlay
 
     // 背板设置
     [ObservableProperty]
+    public partial int SelectedMainBackdropIndex { get; set; }
+
+    [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(CanEditBackground))]
     public partial int SelectedBackdropIndex { get; set; } = 0;
 
@@ -157,6 +160,7 @@ public partial class SettingsViewModel : ObservableRecipient, IRecipient<Overlay
     {
         _profileCache = profileCache;
         _themeSelectorService = themeSelectorService;
+        SelectedMainBackdropIndex = _themeSelectorService.MainBackdropIndex;
         ElementTheme = _themeSelectorService.Theme;
         VersionDescription = GetVersionDescription();
 
@@ -394,6 +398,11 @@ public partial class SettingsViewModel : ObservableRecipient, IRecipient<Overlay
                 await SearchAndBindAsync(ct);
             }
         }
+    }
+
+    partial void OnSelectedMainBackdropIndexChanged(int value)
+    {
+        _ = _themeSelectorService.SetMainBackdropAsync(value);
     }
 
     // 背板设置变化时通知 Service 更新覆盖层

@@ -262,6 +262,16 @@
                             </ComboBox.ItemTemplate>
                         </ComboBox>
                     </toolkit:SettingsCard>
+                    <toolkit:SettingsCard x:Uid="Settings_Appearance_MainBackdrop">
+                        <toolkit:SettingsCard.HeaderIcon>
+                            <FontIcon Glyph="&#xE91B;" />
+                        </toolkit:SettingsCard.HeaderIcon>
+                        <ComboBox SelectedIndex="{x:Bind ViewModel.SelectedMainBackdropIndex, Mode=TwoWay}">
+                            <ComboBoxItem x:Uid="Settings_Appearance_Mica" />
+                            <ComboBoxItem x:Uid="Settings_Appearance_MicaAlt" />
+                            <ComboBoxItem x:Uid="Settings_Appearance_Acrylic" />
+                        </ComboBox>
+                    </toolkit:SettingsCard>
                     <!--  About  -->
                     <TextBlock x:Uid="Settings_About_Header" Style="{StaticResource SettingsSectionHeaderTextBlockStyle}" />
                     <toolkit:SettingsExpander x:Uid="Settings_About_SettingsExpander" Margin="0,0,0,36">

@@ -13,6 +13,10 @@ public interface IThemeSelectorService
 
     Task InitializeAsync();
 
+    int MainBackdropIndex { get; }
+
+    Task SetMainBackdropAsync(int index);
+
     Task SetThemeAsync(ElementTheme theme);
 
     Task SetRequestedThemeAsync();

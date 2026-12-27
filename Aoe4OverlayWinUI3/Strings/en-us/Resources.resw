@@ -282,6 +282,18 @@
   <data name="Settings_Overlay_SettingsExpander_OverlayHotkey.Header" xml:space="preserve">
     <value>Overlay Toggle Hotkey</value>
   </data>
+  <data name="Settings_Appearance_MainBackdrop.Header" xml:space="preserve">
+    <value>Select a backdrop for the main window</value>
+  </data>
+  <data name="Settings_Appearance_Mica.Content" xml:space="preserve">
+    <value>Mica</value>
+  </data>
+  <data name="Settings_Appearance_MicaAlt.Content" xml:space="preserve">
+    <value>Mica Alt</value>
+  </data>
+  <data name="Settings_Appearance_Acrylic.Content" xml:space="preserve">
+    <value>Acrylic</value>
+  </data>
   <data name="Settings_Overlay_SettingsExpander_OverlayBackdrop.Header" xml:space="preserve">
     <value>Select a backdrop for overlay</value>
   </data>
