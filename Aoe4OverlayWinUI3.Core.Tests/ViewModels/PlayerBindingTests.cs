@@ -109,6 +109,17 @@ public sealed class PlayerBindingTests : IDisposable
     }
 
     [Fact]
+    public async Task Profile_CachedSiteUrlCannotRedirectToAnotherHost()
+    {
+        var cache = new PlayerProfileCache(_settings);
+        await cache.SaveAsync(new Player { ProfileId = 1, SiteUrl = "https://example.org/players/1" });
+
+        var restored = await cache.ReadAsync(1);
+        Assert.Equal("https://aoe4world.com/players/1", restored?.SafeSiteUrl?.AbsoluteUri);
+        Assert.Equal(1, _settings.Writes);
+    }
+
+    [Fact]
     public async Task Profile_RestoresSavedDetailsAndPersistsOnlyChangedRatings()
     {
         var player = WithAvatar(1, "a.jpg");

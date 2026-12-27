@@ -60,7 +60,7 @@ public class Player
     }
 
     [JsonIgnore]
-    public Uri? SafeSiteUrl => Uri.TryCreate(SiteUrl, UriKind.Absolute, out var uri) ? uri : null;
+    public Uri? SafeSiteUrl => ProfileId > 0 ? new Uri($"https://aoe4world.com/players/{ProfileId}") : null;
 }
 
 public sealed record PlayerAvatars(

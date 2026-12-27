@@ -7,6 +7,27 @@ namespace Aoe4OverlayWinUI3.Core.Tests.Models;
 
 public class PlayerModelTests
 {
+    [Theory]
+    [InlineData("https://aoe4world.com/players/123")]
+    [InlineData("http://aoe4world.com/players/123")]
+    [InlineData("https://aoe4world.com.example.org/players/123")]
+    [InlineData("file:///profile")]
+    [InlineData("")]
+    public void SafeSiteUrl_UsesOfficialProfileForCurrentId(string siteUrl)
+    {
+        var player = new Player { ProfileId = 123, SiteUrl = siteUrl };
+        Assert.Equal("https://aoe4world.com/players/123", player.SafeSiteUrl?.AbsoluteUri);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(-1)]
+    public void SafeSiteUrl_RequiresPositiveProfileId(long id)
+    {
+        var player = new Player { ProfileId = id, SiteUrl = "https://aoe4world.com/players/123" };
+        Assert.Null(player.SafeSiteUrl);
+    }
+
     [Fact]
     public void AvatarUri_PrefersFullSizeFromPlayerDetails()
     {
