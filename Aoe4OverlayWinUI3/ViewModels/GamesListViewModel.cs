@@ -216,7 +216,6 @@ public partial class GamesListViewModel : ObservableRecipient, INavigationAware
         var matches = _cachedMatches;
         if (!useCache || matches == null || CanRefresh())
         {
-            // TODO: 请求限制暂时固定为 50，后续可以改成可配置的参数
             matches = await _aoe4ApiService.GetMatchHistoryAsync(profileId, 50, ct);
             if (ct.IsCancellationRequested || version != _bindingVersion || _cachedProfileId != profileId)
             {

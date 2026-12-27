@@ -376,7 +376,7 @@
     <value>刷新频率说明</value>
   </data>
   <data name="GamesList_RefreshInfo_Text.Text" xml:space="preserve">
-    <value>为了避免对公共 API 请求过多，自动检查时限为 60s，手动检查时限为 10s。</value>
+    <value>为了避免对公共 API 请求过多，自动检查时限为 60s，手动检查时限为 10s。&#xA;每次请求最多获取最近 50 局对战记录。</value>
   </data>
   <data name="GamesList_LoadErrorInfoBar.Title" xml:space="preserve">
     <value>加载对战记录失败</value>
