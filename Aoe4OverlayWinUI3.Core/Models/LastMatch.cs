@@ -124,12 +124,6 @@ public class LastMatchPlayer
     public string CountryDisplayName => string.IsNullOrEmpty(Country)
         ? ""
         : Country.ToUpperInvariant();
- 
-    // TODO: 增加段位图标
-    //[JsonIgnore]
-    //public string RankIconPath => ActiveStats?.RankLevel != null
-    //? $"ms-appx:///Assets/Ranks/{ActiveStats.RankLevel.ToLower()}.png"
-    //: "ms-appx:///Assets/Ranks/unranked.png"; // 兜底图标
 
     [JsonIgnore]
     public string FlagIconPath => Country != null
