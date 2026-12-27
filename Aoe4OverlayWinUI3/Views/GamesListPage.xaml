@@ -63,8 +63,10 @@
                         VerticalAlignment="Center"
                         AutomationProperties.Name="Refresh"
                         Background="Transparent"
-                        Command="{Binding Content.ViewModel.RefreshCommand, ElementName=NavigationFrame, FallbackValue={x:Null}}"
-                        IsEnabled="{Binding Content.ViewModel.HasSavedProfile, ElementName=NavigationFrame, FallbackValue=False}"
+                        Command="{Binding RefreshCommand}"
+                        DataContext="{x:Null}"
+                        IsEnabled="{Binding HasSavedProfile, FallbackValue=False}"
+                        Loading="OnRefreshButtonLoading"
                         ToolTipService.ToolTip="Refresh">
                         <FontIcon FontFamily="{StaticResource SymbolThemeFontFamily}" Glyph="&#xE72C;" />
                     </Button>

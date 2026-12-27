@@ -21,4 +21,10 @@ public sealed partial class GamesListPage : Page
         // 在代码中设置自定义导航栏头部模板（避免 XAML 静态资源加载顺序问题）
         NavigationViewHeaderBehavior.SetHeaderTemplate(this, (DataTemplate)Resources["GamesListHeaderTemplate"]);
     }
+
+    private void OnRefreshButtonLoading(FrameworkElement sender, object args)
+    {
+        // 标题模板继承的是标题文本，刷新按钮只绑定创建该模板的对战列表页。
+        sender.DataContext = ViewModel;
+    }
 }
