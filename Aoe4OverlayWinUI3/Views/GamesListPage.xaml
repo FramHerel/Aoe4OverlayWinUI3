@@ -11,7 +11,16 @@
 
     <Page.Resources>
         <helper:BoolToVisibilityConverter x:Key="BoolToVisibilityConverter" />
-        <helper:GameResultBrushConverter x:Key="GameResultBrushConverter" />
+        <Style x:Key="PositiveTextStyle" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{ThemeResource SystemFillColorSuccessBrush}" />
+        </Style>
+        <Style x:Key="NegativeTextStyle" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{ThemeResource SystemFillColorCriticalBrush}" />
+        </Style>
+        <helper:GameResultStyleConverter
+            x:Key="GameResultStyleConverter"
+            NegativeStyle="{StaticResource NegativeTextStyle}"
+            PositiveStyle="{StaticResource PositiveTextStyle}" />
         <helper:InverseBoolToVisibilityConverter x:Key="InverseBoolToVisibilityConverter" />
         <!--  自定义导航栏头部模板：标题左侧 + 刷新按钮右侧（在代码隐藏中设置）  -->
         <DataTemplate x:Key="GamesListHeaderTemplate">
@@ -104,6 +113,7 @@
         <Grid Grid.Row="1">
             <controls:DataGrid
                 AutoGenerateColumns="False"
+                Foreground="{ThemeResource TextFillColorPrimaryBrush}"
                 GridLinesVisibility="Horizontal"
                 IsReadOnly="True"
                 ItemsSource="{x:Bind ViewModel.Games, Mode=OneWay}"
@@ -122,7 +132,7 @@
                                 <TextBlock
                                     Margin="12,0,12,0"
                                     VerticalAlignment="Center"
-                                    Foreground="{Binding IsWin, Converter={StaticResource GameResultBrushConverter}}"
+                                    Style="{Binding IsWin, Converter={StaticResource GameResultStyleConverter}}"
                                     Text="{Binding Result}" />
                             </DataTemplate>
                         </controls:DataGridTemplateColumn.CellTemplate>
@@ -133,7 +143,7 @@
                                 <TextBlock
                                     Margin="12,0,12,0"
                                     VerticalAlignment="Center"
-                                    Foreground="{Binding IsRatingGain, Converter={StaticResource GameResultBrushConverter}}"
+                                    Style="{Binding IsRatingGain, Converter={StaticResource GameResultStyleConverter}}"
                                     Text="{Binding RatingChange}" />
                             </DataTemplate>
                         </controls:DataGridTemplateColumn.CellTemplate>
