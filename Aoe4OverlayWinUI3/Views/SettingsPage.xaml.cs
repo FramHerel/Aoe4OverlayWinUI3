@@ -28,6 +28,7 @@ public sealed partial class SettingsPage : Page
     private readonly DispatcherQueueTimer _hotkeyTimeoutTimer;
     private readonly DispatcherQueueTimer _hotkeyReleaseTimer;
     private readonly DispatcherQueueTimer _searchFeedbackTimer;
+    private static readonly TimeSpan SearchTransitionDuration = TimeSpan.FromMilliseconds(167);
 
     // 本次录制是否收到过按键按下、是否收到过非修饰键按下
     private bool _hotkeyAnyKeyDown;
@@ -45,9 +46,18 @@ public sealed partial class SettingsPage : Page
         InitializeComponent();
 
         _searchFeedbackTimer = DispatcherQueue.CreateTimer();
-        _searchFeedbackTimer.Interval = TimeSpan.FromSeconds(2);
         _searchFeedbackTimer.IsRepeating = false;
-        _searchFeedbackTimer.Tick += (_, _) => HideSearchFeedback();
+        _searchFeedbackTimer.Tick += (_, _) =>
+        {
+            if (SearchFeedbackIcon.Opacity == 0)
+            {
+                VisualStateManager.GoToState(this, "SearchIdle", false);
+            }
+            else
+            {
+                HideSearchFeedback(animate: true);
+            }
+        };
 
         _hotkeyTimeoutTimer = DispatcherQueue.CreateTimer();
         _hotkeyTimeoutTimer.Interval = HotkeyRecordingTimeout;
@@ -164,31 +174,41 @@ public sealed partial class SettingsPage : Page
     private void OnSearchCompleted(object? sender, bool succeeded)
     {
         _searchFeedbackTimer.Stop();
-        SearchFeedback.Background = (Brush)Resources[succeeded ? "SearchSuccessBrush" : "SearchFailureBrush"];
-        SearchFeedbackIcon.Glyph = succeeded ? "\uE73E" : "\uE711";
+        VisualStateManager.GoToState(this, succeeded ? "SearchSucceeded" : "SearchFailed", false);
+        VisualStateManager.GoToState(this, succeeded ? "SearchSuccessBackground" : "SearchFailureBackground", false);
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(SearchFeedbackIcon,
             succeeded ? "Settings_Account_SearchSuccess".GetLocalized() : ViewModel.SearchErrorMessage);
 
-        var duration = TimeSpan.FromMilliseconds(167);
         var animate = new UISettings().AnimationsEnabled;
-        SearchFeedback.OpacityTransition = animate ? new ScalarTransition { Duration = duration } : null;
+        SearchFeedbackIcon.OpacityTransition = animate ? new ScalarTransition { Duration = SearchTransitionDuration } : null;
+        SearchGlyph.OpacityTransition = animate ? new ScalarTransition { Duration = SearchTransitionDuration } : null;
         SearchFeedbackIcon.CenterPoint = new Vector3(10, 10, 0);
-        SearchFeedbackIcon.ScaleTransition = animate ? new Vector3Transition { Duration = duration } : null;
+        SearchFeedbackIcon.ScaleTransition = animate ? new Vector3Transition { Duration = SearchTransitionDuration } : null;
         SearchGlyph.Opacity = 0;
         SearchFeedbackIcon.Scale = Vector3.One;
-        SearchFeedback.Opacity = 1;
+        SearchFeedbackIcon.Opacity = 1;
+        _searchFeedbackTimer.Interval = TimeSpan.FromSeconds(2);
         _searchFeedbackTimer.Start();
     }
 
-    private void HideSearchFeedback()
+    private void HideSearchFeedback(bool animate = false)
     {
         _searchFeedbackTimer.Stop();
-        if (ViewModel.IsLoading)
+        VisualStateManager.GoToState(this, "SearchAccent", false);
+        if (animate && SearchFeedbackIcon.OpacityTransition != null)
         {
-            SearchFeedback.OpacityTransition = null;
-            SearchFeedbackIcon.ScaleTransition = null;
+            // 复用同一计时器，新搜索可以取消尚未完成的模板还原。
+            _searchFeedbackTimer.Interval = SearchTransitionDuration;
+            _searchFeedbackTimer.Start();
         }
-        SearchFeedback.Opacity = 0;
+        else
+        {
+            SearchGlyph.OpacityTransition = null;
+            SearchFeedbackIcon.OpacityTransition = null;
+            SearchFeedbackIcon.ScaleTransition = null;
+            VisualStateManager.GoToState(this, "SearchIdle", false);
+        }
+        SearchFeedbackIcon.Opacity = 0;
         SearchFeedbackIcon.Scale = new Vector3(0.8f, 0.8f, 1);
         SearchGlyph.Opacity = 1;
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(SearchFeedbackIcon, string.Empty);

@@ -11,8 +11,35 @@
     PreviewKeyDown="OnHotkeyPreviewKeyDown"
     PreviewKeyUp="OnHotkeyPreviewKeyUp">
     <Page.Resources>
-        <SolidColorBrush x:Key="SearchSuccessBrush" Color="#0F7B0F" />
-        <SolidColorBrush x:Key="SearchFailureBrush" Color="#C42B1C" />
+        <!--  反馈期间保留成功或失败底色，避免强调按钮的悬停和按下状态覆盖它。  -->
+        <ControlTemplate x:Key="SearchFeedbackTemplate" TargetType="Button">
+            <ContentPresenter
+                x:Name="Presenter"
+                HorizontalContentAlignment="Stretch"
+                VerticalContentAlignment="Stretch"
+                Background="{TemplateBinding Background}"
+                Content="{TemplateBinding Content}"
+                CornerRadius="{TemplateBinding CornerRadius}">
+                <ContentPresenter.BackgroundTransition>
+                    <BrushTransition Duration="0:0:0.167" />
+                </ContentPresenter.BackgroundTransition>
+                <VisualStateManager.VisualStateGroups>
+                    <VisualStateGroup x:Name="CommonStates">
+                        <VisualState x:Name="Normal" />
+                        <VisualState x:Name="PointerOver">
+                            <VisualState.Setters>
+                                <Setter Target="Presenter.Opacity" Value="0.9" />
+                            </VisualState.Setters>
+                        </VisualState>
+                        <VisualState x:Name="Pressed">
+                            <VisualState.Setters>
+                                <Setter Target="Presenter.Opacity" Value="0.75" />
+                            </VisualState.Setters>
+                        </VisualState>
+                    </VisualStateGroup>
+                </VisualStateManager.VisualStateGroups>
+            </ContentPresenter>
+        </ControlTemplate>
         <helpers:InverseBoolToVisibilityConverter x:Key="InverseBoolToVisibilityConverter" />
         <helpers:EnumToBooleanConverter x:Key="EnumToBooleanConverter" />
         <helpers:EnumToDisplayNameConverter x:Key="EnumToDisplayNameConverter" />
@@ -43,6 +70,39 @@
         </Style>
     </Page.Resources>
     <Grid>
+        <VisualStateManager.VisualStateGroups>
+            <!--  背景先恢复强调色，图标淡出后再还原按钮模板。  -->
+            <VisualStateGroup x:Name="SearchBackgroundStates">
+                <VisualState x:Name="SearchAccent" />
+                <VisualState x:Name="SearchSuccessBackground">
+                    <VisualState.Setters>
+                        <Setter Target="SearchButton.Background" Value="{ThemeResource SystemFillColorSuccessBackgroundBrush}" />
+                    </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="SearchFailureBackground">
+                    <VisualState.Setters>
+                        <Setter Target="SearchButton.Background" Value="{ThemeResource SystemFillColorCriticalBackgroundBrush}" />
+                    </VisualState.Setters>
+                </VisualState>
+            </VisualStateGroup>
+            <VisualStateGroup x:Name="SearchFeedbackStates">
+                <VisualState x:Name="SearchIdle" />
+                <VisualState x:Name="SearchSucceeded">
+                    <VisualState.Setters>
+                        <Setter Target="SearchButton.Template" Value="{StaticResource SearchFeedbackTemplate}" />
+                        <Setter Target="SearchFeedbackIcon.Foreground" Value="{ThemeResource SystemFillColorSuccessBrush}" />
+                        <Setter Target="SearchFeedbackIcon.Glyph" Value="&#xE73E;" />
+                    </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="SearchFailed">
+                    <VisualState.Setters>
+                        <Setter Target="SearchButton.Template" Value="{StaticResource SearchFeedbackTemplate}" />
+                        <Setter Target="SearchFeedbackIcon.Foreground" Value="{ThemeResource SystemFillColorCriticalBrush}" />
+                        <Setter Target="SearchFeedbackIcon.Glyph" Value="&#xE711;" />
+                    </VisualState.Setters>
+                </VisualState>
+            </VisualStateGroup>
+        </VisualStateManager.VisualStateGroups>
         <ScrollView
             Grid.Row="1"
             Padding="36,0,36,0"
@@ -76,6 +136,7 @@
                                 IsReadOnly="{x:Bind ViewModel.IsLoading, Mode=OneWay}"
                                 Text="{x:Bind ViewModel.SearchQuery, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
                             <Button
+                                x:Name="SearchButton"
                                 x:Uid="Settings_Account_Search"
                                 Grid.Column="1"
                                 Height="32"
@@ -98,23 +159,18 @@
                                         Height="20"
                                         Foreground="{ThemeResource TextFillColorPrimaryBrush}"
                                         IsActive="{x:Bind ViewModel.IsLoading, Mode=OneWay}" />
-                                    <Border
-                                        x:Name="SearchFeedback"
-                                        CornerRadius="{ThemeResource ControlCornerRadius}"
+                                    <FontIcon
+                                        x:Name="SearchFeedbackIcon"
+                                        Width="20"
+                                        Height="20"
+                                        HorizontalAlignment="Center"
+                                        VerticalAlignment="Center"
+                                        AutomationProperties.LiveSetting="Polite"
+                                        FontFamily="{StaticResource SymbolThemeFontFamily}"
+                                        FontSize="16"
                                         IsHitTestVisible="False"
-                                        Opacity="0">
-                                        <FontIcon
-                                            x:Name="SearchFeedbackIcon"
-                                            Width="20"
-                                            Height="20"
-                                            HorizontalAlignment="Center"
-                                            VerticalAlignment="Center"
-                                            AutomationProperties.LiveSetting="Polite"
-                                            FontFamily="{StaticResource SymbolThemeFontFamily}"
-                                            FontSize="16"
-                                            Foreground="White"
-                                            Scale="0.8,0.8,1" />
-                                    </Border>
+                                        Opacity="0"
+                                        Scale="0.8,0.8,1" />
                                 </Grid>
                             </Button>
                             <Grid
