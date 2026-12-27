@@ -2,7 +2,6 @@
 
 using Aoe4OverlayWinUI3.Contracts.Services;
 using Aoe4OverlayWinUI3.Helpers;
-using Aoe4OverlayWinUI3.ViewModels;
 
 using Microsoft.UI.Xaml.Controls;
 
@@ -17,8 +16,6 @@ public class NavigationViewService : INavigationViewService
     private NavigationView? _navigationView;
 
     public IList<object>? MenuItems => _navigationView?.MenuItems;
-
-    public object? SettingsItem => _navigationView?.SettingsItem;
 
     public NavigationViewService(INavigationService navigationService, IPageService pageService)
     {
@@ -57,18 +54,10 @@ public class NavigationViewService : INavigationViewService
 
     private void OnItemInvoked(NavigationView sender, NavigationViewItemInvokedEventArgs args)
     {
-        if (args.IsSettingsInvoked)
+        if (args.InvokedItemContainer is NavigationViewItem selectedItem &&
+            selectedItem.GetValue(NavigationHelper.NavigateToProperty) is string pageKey)
         {
-            _navigationService.NavigateTo(typeof(SettingsViewModel).FullName!);
-        }
-        else
-        {
-            var selectedItem = args.InvokedItemContainer as NavigationViewItem;
-
-            if (selectedItem?.GetValue(NavigationHelper.NavigateToProperty) is string pageKey)
-            {
-                _navigationService.NavigateTo(pageKey);
-            }
+            _navigationService.NavigateTo(pageKey);
         }
     }
 

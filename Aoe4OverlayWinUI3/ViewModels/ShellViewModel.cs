@@ -1,5 +1,4 @@
 ﻿using Aoe4OverlayWinUI3.Contracts.Services;
-using Aoe4OverlayWinUI3.Views;
 
 using CommunityToolkit.Mvvm.ComponentModel;
 
@@ -42,12 +41,6 @@ public partial class ShellViewModel : ObservableRecipient
     private void OnNavigated(object sender, NavigationEventArgs e)
     {
         IsBackEnabled = NavigationService.CanGoBack;
-
-        if (e.SourcePageType == typeof(SettingsPage))
-        {
-            Selected = NavigationViewService.SettingsItem;
-            return;
-        }
 
         var selectedItem = NavigationViewService.GetSelectedItem(e.SourcePageType);
         if (selectedItem != null)
