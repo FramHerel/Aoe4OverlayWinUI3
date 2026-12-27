@@ -26,6 +26,43 @@ public sealed class PlayerBindingTests : IDisposable
     public void Dispose() => Bind(null);
 
     [Fact]
+    public async Task History_ReturningToCachedPagePreservesRowsUntilRefresh()
+    {
+        var requests = 0;
+        _api.History = (_, _) => Task.FromResult<List<GameMatch>>([new() { Duration = ++requests }]);
+        var page = new GamesListViewModel(_api, _settings);
+        await page.LoadDataAsync(useCache: true);
+        var row = Assert.Single(page.Games);
+        var changes = 0;
+        page.Games.CollectionChanged += (_, _) => changes++;
+
+        page.OnNavigatedFrom();
+        await page.LoadDataAsync(useCache: true);
+        Assert.Equal(1, requests);
+        Assert.Equal(0, changes);
+        Assert.Same(row, Assert.Single(page.Games));
+
+        await page.LoadDataAsync();
+        Assert.Equal("0:02", Assert.Single(page.Games).Duration);
+    }
+
+    [Fact]
+    public async Task History_CachedPageDropsOldRowsBeforeLoadingChangedBinding()
+    {
+        _api.History = (_, _) => Task.FromResult<List<GameMatch>>([new() { Duration = 1 }]);
+        var page = new GamesListViewModel(_api, _settings);
+        await page.LoadDataAsync();
+        page.OnNavigatedFrom();
+
+        Bind(null);
+        Bind(1);
+        _api.History = (_, _) => throw new HttpRequestException();
+        await page.LoadDataAsync(useCache: true);
+        Assert.True(page.HasLoadError);
+        Assert.Empty(page.Games);
+    }
+
+    [Fact]
     public async Task History_ReusesCacheOnlyForSamePlayer()
     {
         var requests = new List<string>();

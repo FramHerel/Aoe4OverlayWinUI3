@@ -30,6 +30,7 @@ public partial class GamesListViewModel : ObservableRecipient, INavigationAware
     private static int _bindingVersion;
     private CancellationTokenSource? _activeLoad;
     private string? _displayedProfileId;
+    private List<GameMatch>? _displayedMatches;
     // 最小刷新间隔：10 秒内不允许发起第二次请求
     private static readonly TimeSpan MinRefreshInterval = TimeSpan.FromSeconds(10);
     // 自动刷新间隔：每 60 秒触发一次定时器 tick
@@ -62,7 +63,7 @@ public partial class GamesListViewModel : ObservableRecipient, INavigationAware
     {
         StrongReferenceMessenger.Default.Register<PlayerChangedMessage>(typeof(GamesListViewModel), static (_, message) =>
         {
-            if (message.Value == null)
+            if (message.Value == null || message.Value.ProfileId.ToString() != _cachedProfileId)
             {
                 _bindingVersion++;
                 _cachedProfileId = null;
@@ -181,6 +182,13 @@ public partial class GamesListViewModel : ObservableRecipient, INavigationAware
 
     private async Task LoadGamesAsync(bool useCache, CancellationToken ct)
     {
+        // 离页期间切换或解除绑定时，在异步读取设置前清掉缓存页面的旧记录。
+        if (_displayedMatches != null && _cachedMatches == null)
+        {
+            Games.Clear();
+            _displayedMatches = null;
+        }
+
         // 从本地设置中读取保存的 profileId
         var version = _bindingVersion;
         var profileId = await _localSettingsService.ReadSettingAsync<string>("SavedProfileId");
@@ -199,7 +207,11 @@ public partial class GamesListViewModel : ObservableRecipient, INavigationAware
         if (_displayedProfileId != profileId)
         {
             _displayedProfileId = profileId;
-            Games.Clear();
+            _displayedMatches = null;
+            if (Games.Count > 0)
+            {
+                Games.Clear();
+            }
             HasLoadError = false;
         }
 
@@ -212,10 +224,10 @@ public partial class GamesListViewModel : ObservableRecipient, INavigationAware
             return;
         }
 
-        IsLoading = true;
         var matches = _cachedMatches;
         if (!useCache || matches == null || CanRefresh())
         {
+            IsLoading = true;
             matches = await _aoe4ApiService.GetMatchHistoryAsync(profileId, 50, ct);
             if (ct.IsCancellationRequested || version != _bindingVersion || _cachedProfileId != profileId)
             {
@@ -225,6 +237,11 @@ public partial class GamesListViewModel : ObservableRecipient, INavigationAware
             _cachedMatches = matches;
             _lastRefreshTime = DateTime.UtcNow;
         }
+        else if (ReferenceEquals(matches, _displayedMatches))
+        {
+            // 同一页已展示这批缓存，保留现有行和滚动位置。
+            return;
+        }
 
         HasLoadError = false;
         Games.Clear();
@@ -232,5 +249,6 @@ public partial class GamesListViewModel : ObservableRecipient, INavigationAware
         {
             Games.Add(new GameItemViewModel(match, profileId));
         }
+        _displayedMatches = matches;
     }
 }
