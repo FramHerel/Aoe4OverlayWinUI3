@@ -75,16 +75,22 @@
                         </ItemsControl.ItemsPanel>
                         <ItemsControl.ItemTemplate>
                             <DataTemplate x:DataType="models:ProfileRank">
+                                <!--  顶部预留 12 DIP，避免滚动区域裁掉段位星星上方的阴影。  -->
                                 <StackPanel
-                                    Margin="16,0,0,0"
+                                    Margin="16,12,0,0"
                                     Spacing="4"
                                     AutomationProperties.Name="{x:Bind local:ProfilePage.GetRankName(IsTeam, Tier, Division)}"
                                     ToolTipService.ToolTip="{x:Bind local:ProfilePage.GetRankName(IsTeam, Tier, Division)}">
-                                    <Image Width="40" Height="60" HorizontalAlignment="Center">
-                                        <Image.Source>
-                                            <SvgImageSource UriSource="{x:Bind IconUri}" />
-                                        </Image.Source>
-                                    </Image>
+                                    <!--  保持徽章原有的 2:3 宽高比。调整尺寸时同步修改 Grid 和 Image。  -->
+                                    <Grid Width="48" Height="72" HorizontalAlignment="Center">
+                                        <!--  阴影和可选描边绘制在原图下方，不拦截鼠标事件。  -->
+                                        <Border x:Name="RankEffects" IsHitTestVisible="False" />
+                                        <Image Width="48" Height="72" Loaded="OnRankLoaded">
+                                            <Image.Source>
+                                                <SvgImageSource UriSource="{x:Bind IconUri}" />
+                                            </Image.Source>
+                                        </Image>
+                                    </Grid>
                                     <TextBlock
                                         HorizontalAlignment="Center"
                                         Style="{StaticResource CaptionTextBlockStyle}"
