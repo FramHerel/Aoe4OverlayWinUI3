@@ -209,7 +209,7 @@
                     <TextBlock x:Uid="Settings_Overlay_Header" Style="{StaticResource SettingsSectionHeaderTextBlockStyle}" />
                     <toolkit:SettingsExpander x:Uid="Settings_Overlay_SettingsExpander">
                         <toolkit:SettingsExpander.HeaderIcon>
-                            <FontIcon Glyph="&#xF156;" />
+                            <FontIcon Glyph="&#xE81E;" />
                         </toolkit:SettingsExpander.HeaderIcon>
                         <ToggleSwitch x:Name="overlayOnOffToggleSwitch" IsOn="{x:Bind ViewModel.IsOverlayEnabled, Mode=TwoWay}" />
                         <toolkit:SettingsExpander.Items>
@@ -303,7 +303,7 @@
                     <TextBlock x:Uid="Settings_Appearance_Header" Style="{StaticResource SettingsSectionHeaderTextBlockStyle}" />
                     <toolkit:SettingsCard x:Uid="Settings_Appearance_SettingsCard">
                         <toolkit:SettingsCard.HeaderIcon>
-                            <FontIcon Glyph="&#xE790;" />
+                            <FontIcon Glyph="&#xE7A1;" />
                         </toolkit:SettingsCard.HeaderIcon>
                         <ComboBox
                             x:Name="themeMode"
@@ -319,7 +319,7 @@
                     </toolkit:SettingsCard>
                     <toolkit:SettingsCard x:Uid="Settings_Appearance_MainBackdrop">
                         <toolkit:SettingsCard.HeaderIcon>
-                            <FontIcon Glyph="&#xE91B;" />
+                            <FontIcon Glyph="&#xE771;" />
                         </toolkit:SettingsCard.HeaderIcon>
                         <ComboBox SelectedIndex="{x:Bind ViewModel.SelectedMainBackdropIndex, Mode=TwoWay}">
                             <ComboBoxItem x:Uid="Settings_Appearance_Mica" />
