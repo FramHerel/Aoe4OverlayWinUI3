@@ -51,6 +51,16 @@ namespace Microsoft.Windows.ApplicationModel.Resources
 {
     public sealed class ResourceLoader
     {
+        public ResourceLoader()
+        {
+        }
+
+        public ResourceLoader(string filePath, string resourceMap)
+        {
+        }
+
+        public static string GetDefaultResourceFilePath() => "resources.pri";
+
         public string GetString(string key) => key;
     }
 }

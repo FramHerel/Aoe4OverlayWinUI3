@@ -1,0 +1,334 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!--
+    Microsoft ResX Schema
+
+    Version 2.0
+
+    The primary goals of this format is to allow a simple XML format
+    that is mostly human readable. The generation and parsing of the
+    various data types are done through the TypeConverter classes
+    associated with the data types.
+
+    Example:
+
+    ... ado.net/XML headers & schema ...
+    <resheader name="resmimetype">text/microsoft-resx</resheader>
+    <resheader name="version">2.0</resheader>
+    <resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+    <resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+    <data name="Name1"><value>this is my long string</value><comment>this is a comment</comment></data>
+    <data name="Color1" type="System.Drawing.Color, System.Drawing">Blue</data>
+    <data name="Bitmap1" mimetype="application/x-microsoft.net.object.binary.base64">
+        <value>[base64 mime encoded serialized .NET Framework object]</value>
+    </data>
+    <data name="Icon1" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+        <value>[base64 mime encoded string representing a byte array form of the .NET Framework object]</value>
+        <comment>This is a comment</comment>
+    </data>
+
+    There are any number of "resheader" rows that contain simple
+    name/value pairs.
+
+    Each data row contains a name, and value. The row also contains a
+    type or mimetype. Type corresponds to a .NET class that support
+    text/value conversion through the TypeConverter architecture.
+    Classes that don't support this are serialized and stored with the
+    mimetype set.
+
+    The mimetype is used for serialized objects, and tells the
+    ResXResourceReader how to depersist the object. This is currently not
+    extensible. For a given mimetype the value must be set accordingly:
+
+    Note - application/x-microsoft.net.object.binary.base64 is the format
+    that the ResXResourceWriter will generate, however the reader can
+    read any of the formats listed below.
+
+    mimetype: application/x-microsoft.net.object.binary.base64
+    value   : The object must be serialized with
+            : System.Runtime.Serialization.Formatters.Binary.BinaryFormatter
+            : and then encoded with base64 encoding.
+
+    mimetype: application/x-microsoft.net.object.soap.base64
+    value   : The object must be serialized with
+            : System.Runtime.Serialization.Formatters.Soap.SoapFormatter
+            : and then encoded with base64 encoding.
+
+    mimetype: application/x-microsoft.net.object.bytearray.base64
+    value   : The object must be serialized into a byte array
+            : using a System.ComponentModel.TypeConverter
+            : and then encoded with base64 encoding.
+    -->
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Result_Win" xml:space="preserve">
+    <value>胜利</value>
+  </data>
+  <data name="Result_Loss" xml:space="preserve">
+    <value>战败</value>
+  </data>
+  <data name="Result_Unknown" xml:space="preserve">
+    <value>未知</value>
+  </data>
+  <data name="Kind_Rm1v1" xml:space="preserve">
+    <value>1v1 排位</value>
+  </data>
+  <data name="Kind_Rm2v2" xml:space="preserve">
+    <value>2v2 排位</value>
+  </data>
+  <data name="Kind_Rm3v3" xml:space="preserve">
+    <value>3v3 排位</value>
+  </data>
+  <data name="Kind_Rm4v4" xml:space="preserve">
+    <value>4v4 排位</value>
+  </data>
+  <data name="Kind_RmSolo" xml:space="preserve">
+    <value>单人排位</value>
+  </data>
+  <data name="Kind_RmTeam" xml:space="preserve">
+    <value>团队排位</value>
+  </data>
+  <data name="Kind_RmFfa" xml:space="preserve">
+    <value>自由混战</value>
+  </data>
+  <data name="Civ_English" xml:space="preserve">
+    <value>英格兰人</value>
+  </data>
+  <data name="Civ_Chinese" xml:space="preserve">
+    <value>中国人</value>
+  </data>
+  <data name="Civ_DelhiSultanate" xml:space="preserve">
+    <value>德里苏丹国</value>
+  </data>
+  <data name="Civ_Mongols" xml:space="preserve">
+    <value>蒙古人</value>
+  </data>
+  <data name="Civ_AbbasidDynasty" xml:space="preserve">
+    <value>黑衣大食王朝</value>
+  </data>
+  <data name="Civ_French" xml:space="preserve">
+    <value>法兰西人</value>
+  </data>
+  <data name="Civ_HolyRomanEmpire" xml:space="preserve">
+    <value>神圣罗马帝国</value>
+  </data>
+  <data name="Civ_Rus" xml:space="preserve">
+    <value>罗斯人</value>
+  </data>
+  <data name="Civ_Ottomans" xml:space="preserve">
+    <value>奥斯曼人</value>
+  </data>
+  <data name="Civ_Malians" xml:space="preserve">
+    <value>马里人</value>
+  </data>
+  <data name="Civ_Byzantines" xml:space="preserve">
+    <value>拜占庭人</value>
+  </data>
+  <data name="Civ_Japanese" xml:space="preserve">
+    <value>日本人</value>
+  </data>
+  <data name="Civ_Ayyubids" xml:space="preserve">
+    <value>阿尤布人</value>
+  </data>
+  <data name="Civ_JeanneDArc" xml:space="preserve">
+    <value>圣女贞德</value>
+  </data>
+  <data name="Civ_OrderOfTheDragon" xml:space="preserve">
+    <value>龙之骑士团</value>
+  </data>
+  <data name="Civ_ZhuXisLegacy" xml:space="preserve">
+    <value>朱子遗训</value>
+  </data>
+  <data name="Civ_HouseOfLancaster" xml:space="preserve">
+    <value>兰开斯特王朝</value>
+  </data>
+  <data name="Civ_KnightsTemplar" xml:space="preserve">
+    <value>圣殿骑士团</value>
+  </data>
+  <data name="Civ_GoldenHorde" xml:space="preserve">
+    <value>金帐汗国</value>
+  </data>
+  <data name="Civ_JinDynasty" xml:space="preserve">
+    <value>金朝</value>
+  </data>
+  <data name="Civ_MacedonianDynasty" xml:space="preserve">
+    <value>马其顿王朝</value>
+  </data>
+  <data name="Civ_SengokuDaimyo" xml:space="preserve">
+    <value>战国大名</value>
+  </data>
+  <data name="Civ_TughlaqDynasty" xml:space="preserve">
+    <value>图格鲁克王朝</value>
+  </data>
+  <data name="Civ_Vikings" xml:space="preserve">
+    <value>维京人</value>
+  </data>
+  <data name="Civ_Scots" xml:space="preserve">
+    <value>苏格兰人</value>
+  </data>
+  <data name="Map_Altai" xml:space="preserve">
+    <value>阿尔泰</value>
+  </data>
+  <data name="Map_AncientSpires" xml:space="preserve">
+    <value>古代尖山</value>
+  </data>
+  <data name="Map_BlackForest" xml:space="preserve">
+    <value>黑森林</value>
+  </data>
+  <data name="Map_BoulderBay" xml:space="preserve">
+    <value>巨石湾</value>
+  </data>
+  <data name="Map_Confluence" xml:space="preserve">
+    <value>汇流处</value>
+  </data>
+  <data name="Map_DryRiver" xml:space="preserve">
+    <value>旱河</value>
+  </data>
+  <data name="Map_FertileCrescent" xml:space="preserve">
+    <value>新月沃地</value>
+  </data>
+  <data name="Map_Fimbulwinter" xml:space="preserve">
+    <value>芬布尔之冬</value>
+  </data>
+  <data name="Map_FourLakes" xml:space="preserve">
+    <value>四个湖</value>
+  </data>
+  <data name="Map_Gorge" xml:space="preserve">
+    <value>峡谷</value>
+  </data>
+  <data name="Map_HillAndDale" xml:space="preserve">
+    <value>高山深谷</value>
+  </data>
+  <data name="Map_Himeyama" xml:space="preserve">
+    <value>姬山</value>
+  </data>
+  <data name="Map_Lipany" xml:space="preserve">
+    <value>利帕尼</value>
+  </data>
+  <data name="Map_MongolianHeights" xml:space="preserve">
+    <value>蒙古高原</value>
+  </data>
+  <data name="Map_Prairie" xml:space="preserve">
+    <value>草原</value>
+  </data>
+  <data name="Map_Wetlands" xml:space="preserve">
+    <value>湿地</value>
+  </data>
+  <data name="Map_DryArabia" xml:space="preserve">
+    <value>干燥阿拉伯</value>
+  </data>
+  <data name="Map_RelicRiver" xml:space="preserve">
+    <value>遗迹河</value>
+  </data>
+  <data name="Map_LandMegaRandom" xml:space="preserve">
+    <value>陆地超级随机</value>
+  </data>
+  <data name="Map_SnakeRiver" xml:space="preserve">
+    <value>蛇河</value>
+    <comment>蛇河</comment>
+  </data>
+  <data name="Map_Lakeside" xml:space="preserve">
+    <value>湖畔</value>
+  </data>
+  <data name="Map_Highwoods" xml:space="preserve">
+    <value>茂密树林</value>
+  </data>
+  <data name="Map_OceanGateway" xml:space="preserve">
+    <value>海之门户</value>
+  </data>
+  <data name="Map_Craters" xml:space="preserve">
+    <value>陨石坑</value>
+  </data>
+  <data name="Map_Carmel" xml:space="preserve">
+    <value>卡梅尔</value>
+  </data>
+  <data name="Map_HiddenValley" xml:space="preserve">
+    <value>隐秘山谷</value>
+  </data>
+  <data name="Map_Hedgemaze" xml:space="preserve">
+    <value>树林迷宫</value>
+  </data>
+  <data name="Map_Cliffside" xml:space="preserve">
+    <value>悬崖边</value>
+  </data>
+  <data name="Map_KingOfTheHill" xml:space="preserve">
+    <value>占山为王</value>
+  </data>
+  <data name="Map_DanubeRiver" xml:space="preserve">
+    <value>多瑙河</value>
+  </data>
+  <data name="Map_Flankwoods" xml:space="preserve">
+    <value>弗兰克伍兹森林</value>
+  </data>
+  <data name="Map_Continental" xml:space="preserve">
+    <value>大陆</value>
+  </data>
+  <data name="Map_Atacama" xml:space="preserve">
+    <value>阿塔卡马</value>
+  </data>
+  <data name="Map_MountainClearing" xml:space="preserve">
+    <value>山中空地</value>
+  </data>
+  <data name="Map_WestLake" xml:space="preserve">
+    <value>西湖</value>
+  </data>
+  <data name="Map_Hideout" xml:space="preserve">
+    <value>隐秘山谷</value>
+  </data>
+</root>
