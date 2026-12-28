@@ -211,7 +211,7 @@
     <value>Team</value>
   </data>
   <data name="Overlay_Unbound" xml:space="preserve">
-    <value>Link a player in Settings</value>
+    <value>Link a player in Settings.</value>
   </data>
   <data name="Overlay_NoMatch" xml:space="preserve">
     <value>No recent match</value>
@@ -394,7 +394,8 @@
     <value>Refresh rate info</value>
   </data>
   <data name="GamesList_RefreshInfo_Text.Text" xml:space="preserve">
-    <value>To avoid excessive requests to the public API, auto refresh is limited to 60s and manual refresh to 10s.&#xA;Each request returns up to 50 of your most recent matches.</value>
+    <value>To avoid excessive requests to the public API, auto refresh is limited to 60s and manual refresh to 10s.
+Each request returns up to 50 of your most recent matches.</value>
   </data>
   <data name="GamesList_LoadErrorInfoBar.Title" xml:space="preserve">
     <value>Failed to load match history</value>

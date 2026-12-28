@@ -169,19 +169,19 @@
     <value>请输入玩家 ID 或名称</value>
   </data>
   <data name="Settings_Search_NotFound" xml:space="preserve">
-    <value>未找到玩家，请检查 ID 或名称</value>
+    <value>未找到玩家，请检查 ID 或名称。</value>
   </data>
   <data name="Settings_Search_Timeout" xml:space="preserve">
-    <value>搜索超时，请重试</value>
+    <value>搜索超时，请重试。</value>
   </data>
   <data name="Settings_Search_Network" xml:space="preserve">
     <value>无法连接，请检查网络</value>
   </data>
   <data name="Settings_Search_Service" xml:space="preserve">
-    <value>服务暂不可用，请稍后重试</value>
+    <value>服务暂不可用，请稍后重试。</value>
   </data>
   <data name="Settings_Search_Failed" xml:space="preserve">
-    <value>搜索失败，请重试</value>
+    <value>搜索失败，请重试。</value>
   </data>
   <data name="Profile_Rank_bronze" xml:space="preserve">
     <value>青铜</value>
@@ -211,13 +211,13 @@
     <value>组排</value>
   </data>
   <data name="Overlay_Unbound" xml:space="preserve">
-    <value>请先在设置中绑定玩家</value>
+    <value>请先在设置中绑定玩家。</value>
   </data>
   <data name="Overlay_NoMatch" xml:space="preserve">
     <value>暂无对局</value>
   </data>
   <data name="Overlay_LoadFailed" xml:space="preserve">
-    <value>加载失败，将自动重试</value>
+    <value>加载失败，将自动重试。</value>
   </data>
   <data name="Overlay_Stale" xml:space="preserve">
     <value>刷新失败 · 上次更新 {0:HH:mm:ss}</value>
@@ -229,7 +229,7 @@
     <value>解除绑定</value>
   </data>
   <data name="Settings_Account_UnbindFailed" xml:space="preserve">
-    <value>解除绑定失败，请重试</value>
+    <value>解除绑定失败，请重试。</value>
   </data>
   <data name="Settings_Account_Unbound" xml:space="preserve">
     <value>尚未绑定玩家</value>
@@ -340,10 +340,10 @@
     <value>关闭</value>
   </data>
   <data name="Settings_Hotkey_Waiting" xml:space="preserve">
-    <value>等待按下...</value>
+    <value>等待按下…</value>
   </data>
   <data name="Settings_Hotkey_Retry" xml:space="preserve">
-    <value>请重试！</value>
+    <value>请重试</value>
   </data>
   <data name="Settings_Overlay_HotkeyErrorInfoBar.Title" xml:space="preserve">
     <value>快捷键未保存</value>
@@ -394,7 +394,8 @@
     <value>刷新频率说明</value>
   </data>
   <data name="GamesList_RefreshInfo_Text.Text" xml:space="preserve">
-    <value>为了避免对公共 API 请求过多，自动检查时限为 60s，手动检查时限为 10s。&#xA;每次请求最多获取最近 50 局对战记录。</value>
+    <value>为了避免对公共 API 请求过多，自动检查时限为 60s，手动检查时限为 10s。
+每次请求最多获取最近 50 局对战记录。</value>
   </data>
   <data name="GamesList_LoadErrorInfoBar.Title" xml:space="preserve">
     <value>加载对战记录失败</value>
