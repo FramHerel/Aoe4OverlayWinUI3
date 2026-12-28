@@ -1,213 +1,110 @@
- # Aoe4OverlayWinUI3
- 
- 中文 | [English](README.en.md)
- 
- 一款专为《帝国时代 4》(Age of Empires IV) 玩家打造的对局实时查询工具。基于 WinUI 3 构建，提供原生 Windows 体验，助你在战场上知己知彼。
- 
- ---
- 
- ## ✨ 核心功能
- 
- - 通过 [Aoe4World](https://aoe4world.com/) 公开 API 快速获取玩家排位分数、胜率、文明偏好与最近对局记录。
- - 利用置顶窗口（Always-on-Top），无需切出游戏即可查看对手信息。
- - 支持按玩家名或 Profile ID 搜索。
- - 置顶窗口的位置、大小、颜色、透明度均可自定义。
- - 多语言界面：简体中文 / English。
- - 深色/浅色主题切换。
- 
- ## 📁 项目结构
- 
- ```
- Aoe4OverlayWinUI3/
- ├── Aoe4OverlayWinUI3/                  # 主应用程序（WinUI 3）
- │   ├── Activation/                     # 应用激活处理
- │   ├── Assets/                         # 图标、国旗、文明图标、段位图标
- │   │   ├── Civs/                       # 文明图标
- │   │   ├── Countries/                  # 国家/地区国旗
- │   │   └── Ranks/                      # 段位图标
- │   ├── Behaviors/                      # NavigationView 行为
- │   ├── Contracts/                      # 服务接口
- │   ├── Helpers/                        # 帮助类（转换器、扩展方法）
- │   ├── Messages/                       # MVVM 消息类型
- │   ├── Models/                         # UI 模型
- │   ├── Services/                       # 服务实现（Overlay、Navigation、Settings 等）
- │   ├── Strings/                        # 本地化资源
- │   │   ├── en-US/                      # 英语（美国）
- │   │   └── zh-Hans/                    # 简体中文
- │   ├── Styles/                         # XAML 样式资源
- │   ├── ViewModels/                     # ViewModel
- │   ├── Views/                          # XAML 页面
- │   ├── App.xaml / App.xaml.cs          # 应用入口、DI 注册
- │   ├── MainWindow.xaml / .cs           # 主窗口
- │   ├── Package.appxmanifest            # MSIX 包清单
- │   └── Aoe4OverlayWinUI3.csproj
- ├── Aoe4OverlayWinUI3.Core/             # 核心业务逻辑库
- │   ├── Contracts/Services/             # IAoe4ApiService, IFileService
- │   ├── Helpers/                        # JSON 序列化工具
- │   ├── Models/                         # 数据模型（Player, GameMatch, LastMatch 等）
- │   ├── Services/                       # Aoe4ApiService, FileService
- │   └── Aoe4OverlayWinUI3.Core.csproj
- ├── Aoe4OverlayWinUI3.Core.Tests/       # 单元测试项目（xUnit）
- │   ├── Models/
- │   │   ├── GameMatchModelTests.cs
- │   │   ├── LastMatchModelTests.cs
- │   │   ├── PlayerModelTests.cs
- │   │   └── PlayerSearchResponseModelTests.cs
- │   ├── Services/Aoe4ApiServiceTests.cs
- │   └── Aoe4OverlayWinUI3.Core.Tests.csproj
- ├── .github/workflows/build-sideload.yml  # CI：旁加载包自动构建
- ├── .editorconfig                       # 代码风格配置
- ├── .gitignore
- ├── .vsconfig                           # Visual Studio 组件建议
- ├── Aoe4OverlayWinUI3.slnx              # 解决方案文件
- ├── README.md                           # 本文件
- ├── README.en.md                        # 英文版 README
- ├── AGENTS.md                           # AI 代理指令
- ```
- 
- ## 🏗️ 架构
- 
- 项目采用经典的三层 MVVM 架构：
- 
- - **Aoe4OverlayWinUI3.Core** — 与平台无关的核心层，封装数据模型、API 调用接口和业务逻辑。
- - **Aoe4OverlayWinUI3** — WinUI 3 桌面应用层，包含 ViewModel、XAML 页面和服务实现（Overlay、Navigation、Settings 等）。
- - **Aoe4OverlayWinUI3.Core.Tests** — 针对核心层的 xUnit 单元测试。
- 
- 依赖注入（Microsoft.Extensions.Hosting）负责注册和解析所有服务。ViewModel 通过 CommunityToolkit.Mvvm 的 `StrongReferenceMessenger` 实现松耦合通信。
- 
- ## 📋 环境要求
- 
- | 依赖 | 版本 |
- |------|------|
- | Windows | 10.0.17763.0 及以上 |
- | .NET SDK | 10.0 |
- | Windows App SDK | 2.0.1 |
- | Visual Studio 2022 | 17.14+（含"通用 Windows 平台开发"工作负载） |
- 
- > 推荐使用 `dotnet workload install` 安装所需工作负载。
- 
- ## 🚀 安装方式
- 
- **方式 A：Microsoft Store (推荐)**
- 
- <a href="https://apps.microsoft.com/detail/9np6m86kj0t6?referrer=appbadge&cid=Github&mode=full" target="_blank" rel="noopener noreferrer">
- 	<img src="https://get.microsoft.com/images/en-us%20dark.svg" width="200"/>
- </a>
+# Aoe4OverlayWinUI3
 
-**方式 B：GitHub Release 旁加载**
+中文 | [English](README.en.md)
 
-1. 前往 [Releases 页面](https://github.com/FramHerel/Aoe4OverlayWinUI3/releases) 下载最新版本的 `.cer` 和 `.msixbundle`。
-2. 信任证书（首次安装需要，每台机器只需一次）：
-   - 双击 `.cer` 文件，点击“安装证书”；
-   - 存储位置选择“本地计算机”，点击“下一步”（系统会要求管理员确认）；
-   - 选择“将所有证书都放入下列存储”，点击“浏览”，选中“受信任的根证书颁发机构”，点击“确定”；
-   - 点击“下一步”→“完成”，在弹出的安全警告中点击“是”；
-   - 重复以上步骤，将证书也安装到“受信任的人”存储。
-3. 双击 `.msixbundle` 完成安装。
+在《帝国时代 4》对局中，用全局快捷键打开置顶覆盖层，查看双方玩家的文明、排位分数和匹配分数（MMR）。数据来自 [Aoe4World](https://aoe4world.com/)。
 
-> [!IMPORTANT]
-> 旁加载包与商店包为同一版本、同一代码。因使用自签名证书，首次安装时 Windows 会提示无法验证发布者，属正常现象。
-> 若安装时提示“需要启用旁加载”，请在 设置 → 系统 → 开发者选项 中开启“开发人员模式”后重试。
+<a href="https://apps.microsoft.com/detail/9np6m86kj0t6?referrer=appbadge&amp;cid=Github&amp;mode=full"><img src="https://get.microsoft.com/images/en-us%20dark.svg" width="200" alt="Microsoft Store"></a>
+
+## 核心功能
+
+- **覆盖层**：按队伍显示最近一场对局的玩家信息。显示期间每 30 秒尝试刷新一次。
+- **档案**：查看已绑定玩家的头像、单人和团队排位分数及段位徽章。
+- **对战列表**：查看最近 50 场对局的地图、文明、胜负和分数变化。
+- **外观**：分别设置主窗口和覆盖层的背景材质。覆盖层支持透明、云母和亚克力背景，可调整位置、大小和配色。
+- **语言**：界面支持简体中文和英语，随系统语言切换。
+
+## 安装
+
+当前为预览版，适用于 Windows 10 版本 1809（内部版本 17763）及以上的 x64 系统。推荐从 [Microsoft Store](https://apps.microsoft.com/detail/9np6m86kj0t6) 安装，无需手动信任证书。
+
+<details>
+<summary>从 GitHub Releases 旁加载</summary>
 
 > [!WARNING]
-> 旁加载方式需要将自签名证书安装到系统信任区，安装证书存在一定的安全风险，请仅在信任该安装包来源的情况下操作。若不确定，**建议优先通过 Microsoft Store 安装**，商店版本经过微软认证，无需手动信任证书。
+> 仅在确认安装包和签名证书来源可信时继续。请勿将应用签名证书导入“受信任的根证书颁发机构”。
 
-## 🛠️ 技术栈
- 
- ### 核心框架
- - **UI 框架**：WinUI 3 (Windows App SDK 2.0.1)
- - **运行时**：.NET 10.0
- - **架构模式**：MVVM (CommunityToolkit.Mvvm 8.4.2)
- - **依赖注入**：Microsoft.Extensions.Hosting 10.0
- 
- ### 主要依赖
- - **HTTP 通信**：HttpClient (Microsoft.Extensions.Http)
- - **消息通信**：CommunityToolkit.Mvvm (StrongReferenceMessenger)
- - **窗口管理**：WinUIEx 2.9.0
- - **全局热键**：NHotkey.WinUI 3.0.1
- - **JSON 序列化**：Newtonsoft.Json 13.0.2
- - **DataGrid 控件**：CommunityToolkit.WinUI.UI.Controls.DataGrid
- - **设置控件**：CommunityToolkit.WinUI.Controls.SettingsControls
- 
- ### 测试
- - **测试框架**：xUnit 2.9.3
- - **测试 SDK**：Microsoft.NET.Test.Sdk 17.14.1
- - **覆盖率**：coverlet 6.0.4
- 
- ### 数据源
- - **API**：[Aoe4World API](https://aoe4world.com/api/v0/) — 公开的《帝国时代 4》玩家数据接口
- 
- ### 部署
- - **打包格式**：MSIX
-- **发布渠道**：Microsoft Store / GitHub Release（旁加载）
- 
- ## 🔧 构建与运行
- 
- ### 从 Visual Studio 构建
- 1. 打开解决方案文件 `Aoe4OverlayWinUI3.slnx`。
- 2. 在工具栏中选择目标平台为 **x64**。
- 3. 按 **F5** 编译并运行调试。
- 
- ### 从命令行构建
- ```bash
- # 编译 Debug
- dotnet build Aoe4OverlayWinUI3.slnx --configuration Debug
- 
- # 编译 Release（Sideload 模式）
- dotnet build Aoe4OverlayWinUI3.slnx --configuration Release /p:Platform=x64
- ```
- 
- ### 运行测试
- ```bash
- dotnet test Aoe4OverlayWinUI3.Core.Tests
- ```
- 
-### 打包 MSIX
+1. 从 [GitHub Releases](https://github.com/FramHerel/Aoe4OverlayWinUI3/releases) 下载同一版本的 `.cer` 和 `.msixbundle` 文件。
+2. 首次使用该证书时，双击 `.cer`，选择“安装证书”→“本地计算机”，按提示授予管理员权限。
+3. 选择“将所有证书都放入下列存储”→“浏览”→“受信任的人”，确认后完成导入。
+4. 双击 `.msixbundle` 安装应用。遇到签名错误时，请参阅[微软的 MSIX 故障排除指南](https://learn.microsoft.com/windows/msix/msix-troubleshooting-guide)。
 
-- **旁加载安装包**：由 CI 自动构建，产物发布在 [GitHub Releases](https://github.com/FramHerel/Aoe4OverlayWinUI3/releases)。
-- **商店上传包**：在 Visual Studio 中使用“创建应用包”向导（选择 Microsoft Store）生成 `.msixupload`。
- 
- ## 🛡️ 隐私与安全 (Privacy & Security)
- 
- 本工具仅通过公开 API 获取数据，不读取游戏内存，也不修改游戏文件。
- 
- 您输入的玩家 ID 仅做本地缓存，与 API 查询，不会上传至任何与开发者有关的服务器。
- 
- ## 🤝 贡献与反馈
- 
-- 发现 Bug？请提交 [Issue](https://github.com/FramHerel/Aoe4OverlayWinUI3/issues)。
-- 想要新功能？欢迎发起 [Pull Request](https://github.com/FramHerel/Aoe4OverlayWinUI3/pulls)。
- - 开发前请查阅项目的 `.editorconfig` 和代码风格约定。
- 
- ## 🌐 本地化
- 
- 应用程序支持两种语言界面，通过系统语言自动切换：
- - English (en-US)
- - 简体中文 (zh-Hans)
- 
- 资源文件位于 `Aoe4OverlayWinUI3\Strings\` 目录下。欢迎提交翻译改进。
- 
- ## 📄 许可
- 
- 本项目基于 [MIT 许可证](License.md) 发布，你可以自由使用、修改和分发本项目，包括用于商业用途。
- 
- 部分 API 数据由 [Aoe4World](https://aoe4world.com/) 提供，感谢 Aoe4World 社区维护的公开数据接口。
- 
- 使用的第三方库：
- - [CommunityToolkit.Mvvm](https://github.com/CommunityToolkit/dotnet) — MIT License
- - [CommunityToolkit.WinUI](https://github.com/CommunityToolkit/Windows) — MIT License
- - [Windows App SDK](https://github.com/microsoft/WindowsAppSDK) — MIT License
- - [WinUIEx](https://github.com/dotMorten/WinUIEx) — MIT License
- - [NHotkey](https://github.com/thomaslevesque/NHotkey) — MIT License
- - [Newtonsoft.Json](https://github.com/JamesNK/Newtonsoft.Json) — MIT License
- - [xUnit](https://github.com/xunit/xunit) — Apache 2.0 License
- - [coverlet](https://github.com/coverlet-coverage/coverlet) — MIT License
- 
- ## 💡 注意
- 
- - 本工具由社区开发，数据由 Aoe4World 提供，与 Microsoft 或 World's Edge 无官方关联。
- - 当前版本为预览版。如果您在使用过程中遇到问题，请尝试重启应用，并与开发者联系。
- 
- ## 💖 致谢
- 
- > 感谢 **[@gearlam](https://github.com/gearlam)** 及其开源项目 [AoE4_Overlay_CS](https://github.com/gearlam/AoE4_Overlay_CS)。本项目在设计思路和核心逻辑上深受其启发。
+</details>
+
+## 快速开始
+
+1. 打开“设置”，输入自己的玩家名称或数字 ID，点击“搜索”。看到“玩家绑定成功”后，前往“档案”核对玩家信息。
+2. 在“设置”中展开“覆盖层”，记下当前快捷键。启用覆盖层，打开“允许移动覆盖层并调整大小”。调整好窗口后，关闭该选项以固定位置。
+3. 保持应用运行，在游戏中按快捷键显示覆盖层，再按一次隐藏。对局结束后，可在“对战列表”中刷新记录。
+
+## 隐私与安全
+
+搜索和查询对局时，应用会将玩家名称或 ID 发送给 [Aoe4World API](https://aoe4world.com/api/v0/)。绑定的玩家 ID、档案摘要和偏好设置保存在本机。应用不读取游戏内存，也不修改游戏文件。
+
+## 常见问题
+
+**绑定到了同名玩家怎么办？**
+
+按名称搜索时，应用会绑定第一条搜索结果。请在 Aoe4World 上确认自己的数字 ID，再用该 ID 重新搜索。
+
+**覆盖层仍显示上一场对局怎么办？**
+
+先在“档案”中确认绑定的玩家。覆盖层显示 Aoe4World 返回的最近一场对局。如果网站也尚未更新，请等待下一次刷新。
+
+**快捷键无法保存怎么办？**
+
+系统保留或其他程序占用的组合键无法注册。请在“设置”中录入其他组合键。保存失败时，应用会保留上一次可用的快捷键。
+
+## 开发与构建
+
+开发环境需要 Visual Studio 2026（18.0 或更高版本）、.NET 10 SDK、WinUI 和 MSIX 打包组件。可在 Visual Studio Installer 中导入 [.vsconfig](.vsconfig) 选择组件。
+
+### 项目结构与技术栈
+
+项目采用 MVVM 模式。下表中的项目文件列出了各自的 NuGet 依赖及版本。
+
+| 项目 | 职责 |
+| --- | --- |
+| [Aoe4OverlayWinUI3](Aoe4OverlayWinUI3/Aoe4OverlayWinUI3.csproj) | WinUI 3 界面、视图模型、覆盖层、全局快捷键和本地设置，使用 CommunityToolkit.Mvvm 和 Microsoft.Extensions.Hosting |
+| [Core](Aoe4OverlayWinUI3.Core/Aoe4OverlayWinUI3.Core.csproj) | 数据模型、Aoe4World API 客户端和 JSON 序列化 |
+| [Core.Tests](Aoe4OverlayWinUI3.Core.Tests/Aoe4OverlayWinUI3.Core.Tests.csproj) | 使用 xUnit v3 测试核心库、部分视图模型和玩家绑定逻辑 |
+
+### 运行和测试
+
+在 Visual Studio 中打开 [Aoe4OverlayWinUI3.slnx](Aoe4OverlayWinUI3.slnx)，将主应用设为启动项目，选择 `Debug` 和 `x64`，按 `F5` 启动调试。
+
+在仓库根目录运行测试。第二条命令会同时收集代码覆盖率。
+
+```powershell
+dotnet test Aoe4OverlayWinUI3.Core.Tests -c Release
+dotnet test Aoe4OverlayWinUI3.Core.Tests -c Release --collect "XPlat Code Coverage"
+```
+
+### 打包与发布
+
+- **旁加载**：[GitHub Actions 工作流](.github/workflows/build-sideload.yml) 使用 Visual Studio MSBuild 生成 x64 MSIX 包。推送到 `main` 时可从 Actions 下载构建产物，推送 `v*` 标签时还会将安装包发布到 GitHub Releases。
+- **Microsoft Store**：在 Visual Studio 的“创建应用包”向导中选择 Microsoft Store，生成 `.msixupload` 文件。
+
+## 贡献与反馈
+
+欢迎通过 [GitHub Issues](https://github.com/FramHerel/Aoe4OverlayWinUI3/issues) 报告问题，或提交 [Pull Request](https://github.com/FramHerel/Aoe4OverlayWinUI3/pulls)。请遵循 [.editorconfig](.editorconfig) 中的代码风格。
+
+[本地化资源](Aoe4OverlayWinUI3/Strings) 中的 `Resources.resw` 存放界面文案，`GameContent.resw` 存放地图、文明、对局类型和结果的译名。修改时请同步更新简体中文和英语资源。
+
+## 许可与致谢
+
+本项目采用 [MIT 许可证](License.md)，由社区开发，与 Microsoft 或 World's Edge 无官方关联。感谢 Aoe4World 提供数据，感谢 [@gearlam](https://github.com/gearlam) 的 [AoE4_Overlay_CS](https://github.com/gearlam/AoE4_Overlay_CS) 为本项目的设计和核心逻辑提供灵感。
+
+<details>
+<summary>第三方库与许可证</summary>
+
+- [CommunityToolkit.Mvvm](https://github.com/CommunityToolkit/dotnet) (MIT License)
+- [CommunityToolkit.WinUI](https://github.com/CommunityToolkit/Windows) (MIT License)
+- [Windows App SDK](https://github.com/microsoft/WindowsAppSDK) (MIT License)
+- [WinUIEx](https://github.com/dotMorten/WinUIEx) (MIT License)
+- [NHotkey](https://github.com/thomaslevesque/NHotkey) (MIT License)
+- [Newtonsoft.Json](https://github.com/JamesNK/Newtonsoft.Json) (MIT License)
+- [xUnit](https://github.com/xunit/xunit) (Apache 2.0 License)
+- [coverlet](https://github.com/coverlet-coverage/coverlet) (MIT License)
+
+</details>

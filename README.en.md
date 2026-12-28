@@ -1,213 +1,110 @@
- # Aoe4OverlayWinUI3
- 
- [中文](README.md) | English
- 
- Aoe4OverlayWinUI3 is a real-time query tool designed for *Age of Empires IV* players. Built with WinUI 3, it delivers a native Windows experience to help you know yourself and your enemy on the battlefield.
- 
- ---
- 
- ## ✨ Key Features
- 
- - Quickly retrieve player rankings, win rates, civilization preferences, and recent match history via the [Aoe4World](https://aoe4world.com/) public API.
- - View opponent info without switching out of the game, using an always-on-top overlay window.
- - Search by player name or Profile ID.
- - Customize overlay position, size, color, and opacity.
- - Multi-language UI: 简体中文 / English.
- - Light/Dark theme toggle.
- 
- ## 📁 Project Structure
- 
- ```
- Aoe4OverlayWinUI3/
- ├── Aoe4OverlayWinUI3/                  # Main WinUI 3 application
- │   ├── Activation/                     # App activation handlers
- │   ├── Assets/                         # Icons, flags, civ icons, rank badges
- │   │   ├── Civs/                       # Civilization icons
- │   │   ├── Countries/                  # Country flags
- │   │   └── Ranks/                      # Rank badges
- │   ├── Behaviors/                      # NavigationView behaviors
- │   ├── Contracts/                      # Service interfaces
- │   ├── Helpers/                        # Converters, extension methods
- │   ├── Messages/                       # MVVM message types
- │   ├── Models/                         # UI models
- │   ├── Services/                       # Service implementations
- │   ├── Strings/                        # Localization resources
- │   │   ├── en-US/                      # English (United States)
- │   │   └── zh-Hans/                    # Simplified Chinese
- │   ├── Styles/                         # XAML style resources
- │   ├── ViewModels/                     # ViewModels
- │   ├── Views/                          # XAML pages
- │   ├── App.xaml / App.xaml.cs          # App entry, DI registration
- │   ├── MainWindow.xaml / .cs           # Main window
- │   ├── Package.appxmanifest            # MSIX package manifest
- │   └── Aoe4OverlayWinUI3.csproj
- ├── Aoe4OverlayWinUI3.Core/             # Core business logic library
- │   ├── Contracts/Services/             # IAoe4ApiService, IFileService
- │   ├── Helpers/                        # JSON serialization utilities
- │   ├── Models/                         # Data models (Player, GameMatch, LastMatch)
- │   ├── Services/                       # Aoe4ApiService, FileService
- │   └── Aoe4OverlayWinUI3.Core.csproj
- ├── Aoe4OverlayWinUI3.Core.Tests/       # Unit tests (xUnit)
- │   ├── Models/
- │   │   ├── GameMatchModelTests.cs
- │   │   ├── LastMatchModelTests.cs
- │   │   ├── PlayerModelTests.cs
- │   │   └── PlayerSearchResponseModelTests.cs
- │   ├── Services/Aoe4ApiServiceTests.cs
- │   └── Aoe4OverlayWinUI3.Core.Tests.csproj
- ├── .github/workflows/build-sideload.yml  # CI: sideload package build
- ├── .editorconfig                       # Code style configuration
- ├── .gitignore
- ├── .vsconfig                           # Visual Studio component recommendations
- ├── Aoe4OverlayWinUI3.slnx              # Solution file
- ├── README.md                           # Chinese README
- ├── README.en.md                        # This file
- ├── AGENTS.md                           # AI agent instructions
- ```
- 
- ## 🏗️ Architecture
- 
- The project follows a classic three-layer MVVM architecture:
- 
- - **Aoe4OverlayWinUI3.Core** — Platform-agnostic core library containing data models, API service contracts, and business logic.
- - **Aoe4OverlayWinUI3** — WinUI 3 desktop application layer with ViewModels, XAML pages, and service implementations (Overlay, Navigation, Settings, etc.).
- - **Aoe4OverlayWinUI3.Core.Tests** — xUnit unit tests targeting the Core library.
- 
- Dependency injection (Microsoft.Extensions.Hosting) handles service registration and resolution. ViewModels communicate via CommunityToolkit.Mvvm's `StrongReferenceMessenger` for loose coupling.
- 
- ## 📋 Prerequisites
- 
- | Dependency | Version |
- |------------|---------|
- | Windows | 10.0.17763.0 or later |
- | .NET SDK | 10.0 |
- | Windows App SDK | 2.0.1 |
- | Visual Studio 2022 | 17.14+ (with "Universal Windows Platform development" workload) |
- 
- > Use `dotnet workload install` to install required workloads.
- 
- ## 🚀 Installation
- 
- **Method A: Microsoft Store (Recommended)**
- 
-<a href="https://apps.microsoft.com/detail/9np6m86kj0t6?referrer=appbadge&cid=Github&mode=full" target="_blank" rel="noopener noreferrer">
-	<img src="https://get.microsoft.com/images/en-us%20dark.svg" width="200"/>
-</a>
+# Aoe4OverlayWinUI3
 
-**Method B: GitHub Releases (sideload)**
+[中文](README.md) | English
 
-1. Download the latest `.cer` and `.msixbundle` from the [Releases page](https://github.com/FramHerel/Aoe4OverlayWinUI3/releases).
-2. Trust the certificate (required on first install, once per machine):
-   - Double-click the `.cer` file, then click "Install Certificate";
-   - Select "Local Machine" and click "Next" (you may be prompted to confirm with administrator credentials);
-   - Choose "Place all certificates in the following store", click "Browse", select "Trusted Root Certification Authorities", then click "OK";
-   - Click "Next" → "Finish" and confirm the security warning;
-   - Repeat the same steps once more, selecting "Trusted People" as the store.
-3. Double-click the `.msixbundle` to install.
+Use a global hotkey during an *Age of Empires IV* match to see both teams’ civilizations, ratings, and matchmaking ratings (MMR) in an always-on-top overlay. Data comes from [Aoe4World](https://aoe4world.com/).
 
-> [!IMPORTANT]
-> The sideload package is the same version and code as the Store package. Since it's signed with a self-signed certificate, Windows may warn that the publisher can't be verified — this is expected.
-> If Windows prompts that sideloading must be enabled, turn on Developer Mode under Settings → System → For developers and try again.
+<a href="https://apps.microsoft.com/detail/9np6m86kj0t6?referrer=appbadge&amp;cid=Github&amp;mode=full"><img src="https://get.microsoft.com/images/en-us%20dark.svg" width="200" alt="Microsoft Store"></a>
+
+## Features
+
+- **Overlay** groups players by team for the latest match and checks for updates every 30 seconds while visible.
+- **Profile** shows the linked player’s avatar, solo and team ratings, and rank badges.
+- **Games List** shows maps, civilizations, results, and rating changes for up to 50 recent matches.
+- **Appearance** lets you set separate backdrops for the main window and overlay. Choose a transparent, Mica, or Acrylic overlay and adjust its position, size, and colors.
+- **Language** follows your system settings and supports Simplified Chinese and English.
+
+## Installation
+
+This preview requires x64 Windows 10 version 1809 (build 17763) or later. We recommend installing from the [Microsoft Store](https://apps.microsoft.com/detail/9np6m86kj0t6) to avoid manually trusting a certificate.
+
+<details>
+<summary>Sideload from GitHub Releases</summary>
 
 > [!WARNING]
-> Sideloading requires installing a self-signed certificate into the system trust store, which carries some security risk. Only do this if you trust the source of the package. If you are unsure, **we recommend installing from the Microsoft Store** — Store versions are certified by Microsoft and require no manual certificate trust.
+> Continue only if you trust the source of both files. Do not add the app signing certificate to Trusted Root Certification Authorities.
 
-## 🛠️ Tech Stack
- 
- ### Core Frameworks
- - **UI Framework**: WinUI 3 (Windows App SDK 2.0.1)
- - **Runtime**: .NET 10.0
- - **Architecture**: MVVM (CommunityToolkit.Mvvm 8.4.2)
- - **Dependency Injection**: Microsoft.Extensions.Hosting 10.0
- 
- ### Key Dependencies
- - **HTTP Communication**: HttpClient (Microsoft.Extensions.Http)
- - **Messaging**: CommunityToolkit.Mvvm (StrongReferenceMessenger)
- - **Window Management**: WinUIEx 2.9.0
- - **Global Hotkeys**: NHotkey.WinUI 3.0.1
- - **JSON Serialization**: Newtonsoft.Json 13.0.2
- - **DataGrid Control**: CommunityToolkit.WinUI.UI.Controls.DataGrid
- - **Settings Control**: CommunityToolkit.WinUI.Controls.SettingsControls
- 
- ### Testing
- - **Test Framework**: xUnit 2.9.3
- - **Test SDK**: Microsoft.NET.Test.Sdk 17.14.1
- - **Code Coverage**: coverlet 6.0.4
- 
- ### Data Source
- - **API**: [Aoe4World API](https://aoe4world.com/api/v0/) — Public player data API for Age of Empires IV
- 
- ### Deployment
- - **Package Format**: MSIX
-- **Distribution**: Microsoft Store / GitHub Releases (sideload)
- 
- ## 🔧 Build & Run
- 
- ### From Visual Studio
- 1. Open the solution file `Aoe4OverlayWinUI3.slnx`.
- 2. Select **x64** as the target platform in the toolbar.
- 3. Press **F5** to build and run in debug mode.
- 
- ### From Command Line
- ```bash
- # Build Debug
- dotnet build Aoe4OverlayWinUI3.slnx --configuration Debug
- 
- # Build Release (Sideload mode)
- dotnet build Aoe4OverlayWinUI3.slnx --configuration Release /p:Platform=x64
- ```
- 
- ### Run Tests
- ```bash
- dotnet test Aoe4OverlayWinUI3.Core.Tests
- ```
- 
-### Package as MSIX
+1. Download the `.cer` and `.msixbundle` files from the same [GitHub release](https://github.com/FramHerel/Aoe4OverlayWinUI3/releases).
+2. If the certificate is new to this computer, double-click the `.cer` file. Choose **Install Certificate** → **Local Machine** and approve the administrator prompt.
+3. Select **Place all certificates in the following store** → **Browse** → **Trusted People**. Confirm and finish the import.
+4. Double-click the `.msixbundle` to install. For signing errors, see [Microsoft’s MSIX troubleshooting guide](https://learn.microsoft.com/windows/msix/msix-troubleshooting-guide).
 
-- **Sideload installer**: Built automatically by CI and published to [GitHub Releases](https://github.com/FramHerel/Aoe4OverlayWinUI3/releases).
-- **Store upload package**: Generate an `.msixupload` with the "Create App Packages" wizard in Visual Studio (select Microsoft Store).
- 
- ## 🛡️ Privacy & Security
- 
- This tool only fetches data through public APIs. It does not read game memory or modify game files.
- 
- All player IDs are cached locally only and are never uploaded to any developer servers.
- 
- ## 🤝 Contributions & Feedback
- 
-- Found a bug? Please submit an [Issue](https://github.com/FramHerel/Aoe4OverlayWinUI3/issues).
-- Want new features? Feel free to send a [Pull Request](https://github.com/FramHerel/Aoe4OverlayWinUI3/pulls).
- - Please review the project's `.editorconfig` and coding conventions before contributing.
- 
- ## 🌐 Localization
- 
- The application supports two languages, switching automatically based on system language:
- - English (en-US)
- - 简体中文 (zh-Hans)
- 
- Resource files are located under `Aoe4OverlayWinUI3\Strings\`. Translation improvements are welcome.
- 
- ## 📄 License
- 
- This project is released under the [MIT License](License.md). You are free to use, modify, and distribute it, including for commercial purposes.
- 
- API data is provided by [Aoe4World](https://aoe4world.com/). Thanks to the Aoe4World community for maintaining the public data API.
- 
- Third-party libraries:
- - [CommunityToolkit.Mvvm](https://github.com/CommunityToolkit/dotnet) — MIT License
- - [CommunityToolkit.WinUI](https://github.com/CommunityToolkit/Windows) — MIT License
- - [Windows App SDK](https://github.com/microsoft/WindowsAppSDK) — MIT License
- - [WinUIEx](https://github.com/dotMorten/WinUIEx) — MIT License
- - [NHotkey](https://github.com/thomaslevesque/NHotkey) — MIT License
- - [Newtonsoft.Json](https://github.com/JamesNK/Newtonsoft.Json) — MIT License
- - [xUnit](https://github.com/xunit/xunit) — Apache 2.0 License
- - [coverlet](https://github.com/coverlet-coverage/coverlet) — MIT License
- 
- ## 💡 Notes
- 
- - This tool is developed by the community, with data provided by Aoe4World. It has no official affiliation with Microsoft or World's Edge.
- - The current version is a preview. If you encounter any issues, try restarting the application and contact the developer.
- 
- ## 💖 Credits
- 
- Special Thanks to **[@gearlam](https://github.com/gearlam)** and their open-source project [AoE4_Overlay_CS](https://github.com/gearlam/AoE4_Overlay_CS). This project was deeply inspired by its design philosophy and core logic.
+</details>
+
+## Quick start
+
+1. Open **Settings**, enter your player name or numeric profile ID, and select **Search**. When you see “Player linked successfully”, check your details under **Profile**.
+2. Expand **Overlay** in **Settings** and note the hotkey. Turn on the overlay, then enable **Allow moving and resizing the overlay** to position the window, then turn the option off to lock it in place.
+3. Keep the app running. Press the hotkey in game to show the overlay and press it again to hide it. After the match, refresh **Games List** to check the result.
+
+## Privacy and security
+
+The app sends your search term or profile ID to the [Aoe4World API](https://aoe4world.com/api/v0/) to look up players and matches. It stores the linked ID, a profile summary, and preferences locally. It does not read game memory or modify game files.
+
+## Troubleshooting
+
+**Why did the app link a different player with the same name?**
+
+Name searches link the first result. Find your numeric profile ID on Aoe4World and search again using that ID.
+
+**Why does the overlay still show my previous match?**
+
+Check the linked player under **Profile**. The overlay shows the latest match reported by Aoe4World. If the website still shows the previous match, wait for the next refresh.
+
+**Why can’t I save a hotkey?**
+
+Windows may reserve the combination, or another app may already use it. Try a different combination in **Settings**. If registration fails, the app keeps the last working hotkey.
+
+## Development and builds
+
+Use Visual Studio 2026 (18.0 or later), the .NET 10 SDK, and the WinUI and MSIX packaging components. Import [.vsconfig](.vsconfig) in Visual Studio Installer to select components.
+
+### Projects and dependencies
+
+The app uses MVVM. Each project file lists its NuGet dependencies and versions.
+
+| Project | Responsibilities |
+| --- | --- |
+| [Aoe4OverlayWinUI3](Aoe4OverlayWinUI3/Aoe4OverlayWinUI3.csproj) | WinUI 3 views, view models, overlay, hotkeys, and local settings using CommunityToolkit.Mvvm and Microsoft.Extensions.Hosting |
+| [Core](Aoe4OverlayWinUI3.Core/Aoe4OverlayWinUI3.Core.csproj) | Data models, Aoe4World API client, and JSON serialization |
+| [Core.Tests](Aoe4OverlayWinUI3.Core.Tests/Aoe4OverlayWinUI3.Core.Tests.csproj) | xUnit v3 tests for the core library, selected view models, and player linking |
+
+### Run and test
+
+Open [Aoe4OverlayWinUI3.slnx](Aoe4OverlayWinUI3.slnx) in Visual Studio. Set the main app as the startup project, select `Debug` and `x64`, then press `F5` to start debugging.
+
+Run tests from the repository root. The second command also collects code coverage.
+
+```powershell
+dotnet test Aoe4OverlayWinUI3.Core.Tests -c Release
+dotnet test Aoe4OverlayWinUI3.Core.Tests -c Release --collect "XPlat Code Coverage"
+```
+
+### Packaging and releases
+
+- **Sideloading** uses [GitHub Actions](.github/workflows/build-sideload.yml) and Visual Studio MSBuild to build x64 MSIX packages. Pushes to `main` produce downloadable artifacts. Pushing a `v*` tag also publishes the packages to GitHub Releases.
+- **Microsoft Store** packages are generated with Visual Studio’s **Create App Packages** wizard. Choose Microsoft Store to produce an `.msixupload` file.
+
+## Contributions and feedback
+
+Report bugs through [GitHub Issues](https://github.com/FramHerel/Aoe4OverlayWinUI3/issues) or open a [pull request](https://github.com/FramHerel/Aoe4OverlayWinUI3/pulls). Follow the conventions in [.editorconfig](.editorconfig).
+
+The [localization files](Aoe4OverlayWinUI3/Strings) separate interface text in `Resources.resw` from map names, civilizations, match types, and results in `GameContent.resw`. Update both Simplified Chinese and English resources when changing strings.
+
+## License and credits
+
+This community project uses the [MIT License](License.md) and is unaffiliated with Microsoft or World's Edge. Thanks to Aoe4World for the data and to [@gearlam](https://github.com/gearlam) for [AoE4_Overlay_CS](https://github.com/gearlam/AoE4_Overlay_CS), which inspired the design and core logic.
+
+<details>
+<summary>Third-party libraries and licenses</summary>
+
+- [CommunityToolkit.Mvvm](https://github.com/CommunityToolkit/dotnet) (MIT License)
+- [CommunityToolkit.WinUI](https://github.com/CommunityToolkit/Windows) (MIT License)
+- [Windows App SDK](https://github.com/microsoft/WindowsAppSDK) (MIT License)
+- [WinUIEx](https://github.com/dotMorten/WinUIEx) (MIT License)
+- [NHotkey](https://github.com/thomaslevesque/NHotkey) (MIT License)
+- [Newtonsoft.Json](https://github.com/JamesNK/Newtonsoft.Json) (MIT License)
+- [xUnit](https://github.com/xunit/xunit) (Apache 2.0 License)
+- [coverlet](https://github.com/coverlet-coverage/coverlet) (MIT License)
+
+</details>
