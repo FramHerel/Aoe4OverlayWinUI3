@@ -105,13 +105,12 @@
         </VisualStateManager.VisualStateGroups>
         <ScrollView
             Grid.Row="1"
-            Padding="36,0,36,0"
             VerticalScrollBarVisibility="Auto"
             VerticalScrollMode="Auto">
-            <Border>
+            <Border Margin="{StaticResource PageHorizontalMargin}">
                 <StackPanel
                     x:Name="ContentArea"
-                    MaxWidth="1064"
+                    MaxWidth="{StaticResource PageContentMaxWidth}"
                     Spacing="{StaticResource SettingsCardSpacing}">
                     <StackPanel.ChildrenTransitions>
                         <RepositionThemeTransition />

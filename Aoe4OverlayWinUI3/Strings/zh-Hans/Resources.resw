@@ -201,6 +201,9 @@
   <data name="Profile_Rank_conqueror" xml:space="preserve">
     <value>征服者</value>
   </data>
+  <data name="Profile_Unranked" xml:space="preserve">
+    <value>未定级</value>
+  </data>
   <data name="Profile_Rank_Solo" xml:space="preserve">
     <value>单排</value>
   </data>

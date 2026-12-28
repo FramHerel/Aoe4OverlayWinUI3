@@ -48,14 +48,8 @@ public class Player
         {
             var modes = Modes ?? Leaderboards;
             var solo = modes?.GetValueOrDefault("rm_solo") ?? modes?.GetValueOrDefault("rm_1v1");
-            if (ProfileRank.Parse(solo?.RankLevel, false) is { } soloRank)
-            {
-                yield return soloRank;
-            }
-            if (ProfileRank.Parse(modes?.GetValueOrDefault("rm_team")?.RankLevel, true) is { } teamRank)
-            {
-                yield return teamRank;
-            }
+            yield return ProfileRank.Parse(solo, false);
+            yield return ProfileRank.Parse(modes?.GetValueOrDefault("rm_team"), true);
         }
     }
 
@@ -72,22 +66,28 @@ public sealed record ProfileMode(
     [property: JsonPropertyName("rank_level")] string? RankLevel,
     [property: JsonPropertyName("rating")] int? Rating = null);
 
-public sealed record ProfileRank(bool IsTeam, string Tier, int Level)
+public sealed record ProfileRank(bool IsTeam, string Tier, int Level, int? Rating = null)
 {
+    public bool IsRanked => Rating.HasValue && Level > 0;
+
+    public bool IsUnranked => !IsRanked;
+
+    public string RatingText => IsRanked ? Rating.GetValueOrDefault().ToString() : string.Empty;
+
     public string Division => Level switch { 1 => "I", 2 => "II", 3 => "III", _ => "" };
 
     public Uri IconUri => new($"ms-appx:///Assets/Ranks/{(IsTeam ? "team" : "solo")}_{Tier}_{Level}.svg");
 
-    internal static ProfileRank? Parse(string? level, bool isTeam)
+    internal static ProfileRank Parse(ProfileMode? mode, bool isTeam)
     {
-        var parts = level?.ToLowerInvariant().Split('_');
+        var parts = mode?.RankLevel?.ToLowerInvariant().Split('_');
         if (parts == null || parts[0] is not ("bronze" or "silver" or "gold" or "platinum" or "diamond" or "conqueror"))
         {
-            return null;
+            return new ProfileRank(isTeam, string.Empty, 0);
         }
 
         return parts is [_, "1" or "2" or "3"]
-            ? new ProfileRank(isTeam, parts[0], int.Parse(parts[1]))
-            : null;
+            ? new ProfileRank(isTeam, parts[0], int.Parse(parts[1]), mode?.Rating)
+            : new ProfileRank(isTeam, string.Empty, 0);
     }
 }

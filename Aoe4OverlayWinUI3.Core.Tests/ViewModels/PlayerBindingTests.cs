@@ -180,7 +180,7 @@ public sealed class PlayerBindingTests : IDisposable
             Assert.Equal(player.SteamId, profile.SteamIdText);
             Assert.Equal(player.SafeSiteUrl, profile.Player.SafeSiteUrl);
             Assert.Equal(player.AvatarUri, profile.Avatar?.UriSource);
-            Assert.Equal(2, profile.Player.Ranks.Count());
+            Assert.Equal(new[] { "1100", "1350" }, profile.Player.Ranks.Select(rank => rank.RatingText));
             var update = new ProfileUpdatedMessage(new LastMatchPlayer
             {
                 ProfileId = 1,
@@ -190,6 +190,7 @@ public sealed class PlayerBindingTests : IDisposable
             StrongReferenceMessenger.Default.Send(update);
             Assert.Equal(2, _settings.Writes);
             var saved = await cache.ReadAsync(1);
+            Assert.Equal(new[] { "1115", "1350" }, profile.Player.Ranks.Select(rank => rank.RatingText));
             Assert.Equal(new ProfileMode("gold_3", 1115), saved!.Modes!["rm_solo"]);
             Assert.Equal(new ProfileMode("diamond_2", 1350), saved.Modes["rm_team"]);
         }
@@ -238,7 +239,7 @@ public sealed class PlayerBindingTests : IDisposable
         {
             await profile.OnNavigatedTo();
             Assert.Equal("1", profile.ProfileIdText);
-            Assert.Empty(profile.Player!.Ranks);
+            Assert.All(profile.Player!.Ranks, rank => Assert.False(rank.IsRanked));
             var calls = 0;
             _api.Match = (_, _) =>
             {
@@ -257,7 +258,7 @@ public sealed class PlayerBindingTests : IDisposable
             await profile.OnNavigatedTo();
             Assert.Equal(1, calls);
             Assert.Equal("Player", profile.Player.Name);
-            Assert.Equal(new ProfileRank(false, "gold", 3), Assert.Single(profile.Player.Ranks));
+            Assert.Equal(new ProfileRank(false, "gold", 3), profile.Player.Ranks.First());
         }
         finally
         {
@@ -282,13 +283,13 @@ public sealed class PlayerBindingTests : IDisposable
             });
             StrongReferenceMessenger.Default.Send(update);
             Assert.Same(avatar, profile.Avatar);
-            Assert.Equal(2, profile.Player!.Ranks.Count());
+            Assert.Equal(new[] { "gold", "diamond" }, profile.Player!.Ranks.Select(rank => rank.Tier));
             var cached = profile.Player;
             StrongReferenceMessenger.Default.Send(update);
             Assert.Same(cached, profile.Player);
             Bind(2);
             StrongReferenceMessenger.Default.Send(update);
-            Assert.Empty(profile.Player!.Ranks);
+            Assert.All(profile.Player!.Ranks, rank => Assert.False(rank.IsRanked));
             Bind(null);
             StrongReferenceMessenger.Default.Send(update);
             Assert.Null(profile.Player);
@@ -389,7 +390,7 @@ public sealed class PlayerBindingTests : IDisposable
                 {"profile_id":1,"modes":{"rm_solo":{"rank_level":"gold_1"}}}
                 """);
             StrongReferenceMessenger.Default.Send(new PlayerChangedMessage(first));
-            Assert.Equal(new ProfileRank(false, "gold", 1), Assert.Single(profile.Player!.Ranks));
+            Assert.Equal(new ProfileRank(false, "gold", 1), profile.Player!.Ranks.First());
 
             var search = JsonSerializer.Deserialize<PlayerSearchResponse>("""
                 {"players":[{"profile_id":2,"leaderboards":{
@@ -399,7 +400,7 @@ public sealed class PlayerBindingTests : IDisposable
                 """);
             StrongReferenceMessenger.Default.Send(new PlayerChangedMessage(search!.Players![0]));
             Assert.Equal(2, profile.Player!.ProfileId);
-            Assert.Equal(new ProfileRank(true, "diamond", 2), Assert.Single(profile.Player.Ranks));
+            Assert.Equal(new ProfileRank(true, "diamond", 2), profile.Player.Ranks.Last());
         }
         finally
         {

@@ -87,7 +87,7 @@
 
     <!--  TODO:将对战列表页更改为 ListView 代替 DataGrid  -->
 
-    <Grid x:Name="ContentArea">
+    <Grid x:Name="ContentArea" Margin="{StaticResource PageHorizontalMargin}">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />

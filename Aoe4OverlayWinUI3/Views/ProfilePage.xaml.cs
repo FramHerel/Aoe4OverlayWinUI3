@@ -33,13 +33,17 @@ public sealed partial class ProfilePage : Page
     public static string GetModeName(bool isTeam) =>
         (isTeam ? "Profile_Rank_Team" : "Profile_Rank_Solo").GetLocalized();
 
-    public static string GetRankName(bool isTeam, string tier, string division) =>
-        $"{GetModeName(isTeam)} · {("Profile_Rank_" + tier).GetLocalized()} {division}".TrimEnd();
+    public static string UnrankedText => "Profile_Unranked".GetLocalized();
+
+    public static string GetRankName(bool isTeam, string tier, string division, string ratingText) =>
+        string.IsNullOrEmpty(ratingText)
+            ? $"{GetModeName(isTeam)} · {UnrankedText}"
+            : $"{GetModeName(isTeam)} · {("Profile_Rank_" + tier).GetLocalized()} {division} · {ratingText}";
 
     public static bool CanCopy(string? id) => !string.IsNullOrWhiteSpace(id);
 
     // 改为 true 可恢复 1 DIP 的黑色描边，描边和阴影的不透明度分别控制。
-    private static readonly bool ShowRankOutline = false;
+    private static readonly bool ShowRankOutline = true;
 
     /// <summary>
     /// 徽章加载后，按实际显示尺寸为图案和顶部星星生成投影，可选叠加描边。

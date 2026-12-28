@@ -88,7 +88,7 @@ public class PlayerModelTests
     public void Ranks_FallsBackToSoloAlias(string level, string tier)
     {
         var player = new Player { Modes = new() { ["rm_1v1"] = new ProfileMode(level) } };
-        Assert.Equal(new ProfileRank(false, tier, 1), Assert.Single(player.Ranks));
+        Assert.Equal(new ProfileRank(false, tier, 1), player.Ranks.First());
     }
 
     [Theory]
@@ -96,12 +96,16 @@ public class PlayerModelTests
     [InlineData("unranked")]
     [InlineData("unknown_1")]
     [InlineData("gold_4")]
-    public void Ranks_HidesMissingOrInvalidRanks(string? level)
+    public void Ranks_ShowsUnrankedWhenRatingOrRankIsMissing(string? level)
     {
         var player = new Player();
-        Assert.Empty(player.Ranks);
-        player.Modes = new() { ["rm_team"] = new ProfileMode(level) };
-        Assert.Empty(player.Ranks);
+        Assert.Equal(new[] { false, true }, player.Ranks.Select(rank => rank.IsTeam));
+        player.Modes = new() { ["rm_team"] = new ProfileMode(level, 1200), ["rm_solo"] = new ProfileMode("gold_3") };
+        Assert.All(player.Ranks, rank =>
+        {
+            Assert.False(rank.IsRanked);
+            Assert.Empty(rank.RatingText);
+        });
     }
 
     // 数据模型单元测试
