@@ -18,11 +18,11 @@
 
 当前为预览版，适用于 Windows 10 版本 1809（内部版本 17763）及以上的 x64 系统。推荐从 [Microsoft Store](https://apps.microsoft.com/detail/9np6m86kj0t6) 安装，无需手动信任证书。
 
+> [!WARNING]
+> 仅在确认安装包和签名证书来源可信时，才从 GitHub Releases 旁加载。请勿将应用签名证书导入“受信任的根证书颁发机构”。
+
 <details>
 <summary>从 GitHub Releases 旁加载</summary>
-
-> [!WARNING]
-> 仅在确认安装包和签名证书来源可信时继续。请勿将应用签名证书导入“受信任的根证书颁发机构”。
 
 1. 从 [GitHub Releases](https://github.com/FramHerel/Aoe4OverlayWinUI3/releases) 下载同一版本的 `.cer` 和 `.msixbundle` 文件。
 2. 首次使用该证书时，双击 `.cer`，选择“安装证书”→“本地计算机”，按提示授予管理员权限。

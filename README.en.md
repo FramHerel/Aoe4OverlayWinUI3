@@ -18,11 +18,11 @@ Use a global hotkey during an *Age of Empires IV* match to see both teams’ civ
 
 This preview requires x64 Windows 10 version 1809 (build 17763) or later. We recommend installing from the [Microsoft Store](https://apps.microsoft.com/detail/9np6m86kj0t6) to avoid manually trusting a certificate.
 
+> [!WARNING]
+> Only sideload from GitHub Releases if you trust the source of both the package and the signing certificate. Do not add the app signing certificate to Trusted Root Certification Authorities.
+
 <details>
 <summary>Sideload from GitHub Releases</summary>
-
-> [!WARNING]
-> Continue only if you trust the source of both files. Do not add the app signing certificate to Trusted Root Certification Authorities.
 
 1. Download the `.cer` and `.msixbundle` files from the same [GitHub release](https://github.com/FramHerel/Aoe4OverlayWinUI3/releases).
 2. If the certificate is new to this computer, double-click the `.cer` file. Choose **Install Certificate** → **Local Machine** and approve the administrator prompt.
