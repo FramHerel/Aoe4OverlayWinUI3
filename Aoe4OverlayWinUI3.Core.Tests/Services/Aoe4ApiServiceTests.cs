@@ -27,7 +27,7 @@ public class Aoe4ApiServiceTests
         });
         var service = new Aoe4ApiService(client);
 
-        var player = await service.GetPlayerAsync("1001");
+        var player = await service.GetPlayerAsync("1001", TestContext.Current.CancellationToken);
 
         Assert.NotNull(player);
         Assert.Equal("Alice", player.Name);
@@ -61,7 +61,7 @@ public class Aoe4ApiServiceTests
         });
         var service = new Aoe4ApiService(client);
 
-        var player = await service.GetPlayerAsync("99999");
+        var player = await service.GetPlayerAsync("99999", TestContext.Current.CancellationToken);
 
         // 回退后应返回搜索到的玩家，并确认只发起了两次请求。
         Assert.NotNull(player);
@@ -79,7 +79,7 @@ public class Aoe4ApiServiceTests
         var service = new Aoe4ApiService(client);
 
         // 空字符串属于无效查询，服务应返回 null。
-        Assert.Null(await service.GetPlayerAsync(string.Empty));
+        Assert.Null(await service.GetPlayerAsync(string.Empty, TestContext.Current.CancellationToken));
     }
 
     [Fact]
@@ -88,7 +88,7 @@ public class Aoe4ApiServiceTests
         using var client = CreateClient(_ => new HttpResponseMessage(HttpStatusCode.InternalServerError));
         var service = new Aoe4ApiService(client);
 
-        await Assert.ThrowsAsync<HttpRequestException>(() => service.GetPlayerAsync("Alice"));
+        await Assert.ThrowsAsync<HttpRequestException>(() => service.GetPlayerAsync("Alice", TestContext.Current.CancellationToken));
     }
 
     // 数字 ID 查询只有明确返回 404 才能回退，避免误绑定同名玩家。
@@ -119,7 +119,7 @@ public class Aoe4ApiServiceTests
         });
         var service = new Aoe4ApiService(client);
 
-        var error = await Record.ExceptionAsync(() => service.GetPlayerAsync("1001"));
+        var error = await Record.ExceptionAsync(() => service.GetPlayerAsync("1001", TestContext.Current.CancellationToken));
         switch (failure)
         {
             case "timeout":
@@ -142,7 +142,7 @@ public class Aoe4ApiServiceTests
         using var client = CreateClient(_ => JsonResponse(new PlayerSearchResponse { Players = [] }));
         var service = new Aoe4ApiService(client);
 
-        Assert.Null(await service.SearchPlayerAsync("Alice"));
+        Assert.Null(await service.SearchPlayerAsync("Alice", TestContext.Current.CancellationToken));
     }
 
     [Theory]
@@ -153,7 +153,7 @@ public class Aoe4ApiServiceTests
         using var client = CreateClient(_ => new HttpResponseMessage(HttpStatusCode.ServiceUnavailable));
         var service = new Aoe4ApiService(client);
 
-        var error = await Assert.ThrowsAsync<HttpRequestException>(() => service.SearchPlayerAsync(query));
+        var error = await Assert.ThrowsAsync<HttpRequestException>(() => service.SearchPlayerAsync(query, TestContext.Current.CancellationToken));
 
         Assert.Equal(HttpStatusCode.ServiceUnavailable, error.StatusCode);
     }
@@ -164,7 +164,7 @@ public class Aoe4ApiServiceTests
         using var client = CreateClient(_ => throw new HttpRequestException());
         var service = new Aoe4ApiService(client);
 
-        var error = await Assert.ThrowsAsync<HttpRequestException>(() => service.SearchPlayerAsync("Alice"));
+        var error = await Assert.ThrowsAsync<HttpRequestException>(() => service.SearchPlayerAsync("Alice", TestContext.Current.CancellationToken));
 
         Assert.Null(error.StatusCode);
     }
@@ -175,7 +175,7 @@ public class Aoe4ApiServiceTests
         using var client = CreateClient(_ => throw new TaskCanceledException());
         var service = new Aoe4ApiService(client);
 
-        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => service.SearchPlayerAsync("1001"));
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => service.SearchPlayerAsync("1001", TestContext.Current.CancellationToken));
     }
 
     [Fact]
@@ -184,7 +184,7 @@ public class Aoe4ApiServiceTests
         using var client = CreateClient(_ => JsonResponse(new { }));
         var service = new Aoe4ApiService(client);
 
-        await Assert.ThrowsAsync<JsonException>(() => service.SearchPlayerAsync("Alice"));
+        await Assert.ThrowsAsync<JsonException>(() => service.SearchPlayerAsync("Alice", TestContext.Current.CancellationToken));
     }
 
     // 场景：比赛历史接口失败时，服务应抛出异常而不是返回空列表，
@@ -195,7 +195,7 @@ public class Aoe4ApiServiceTests
         using var client = CreateClient(_ => new HttpResponseMessage(HttpStatusCode.InternalServerError));
         var service = new Aoe4ApiService(client);
 
-        await Assert.ThrowsAsync<HttpRequestException>(() => service.GetMatchHistoryAsync("1001", 50));
+        await Assert.ThrowsAsync<HttpRequestException>(() => service.GetMatchHistoryAsync("1001", 50, TestContext.Current.CancellationToken));
     }
 
     [Fact]
@@ -204,7 +204,7 @@ public class Aoe4ApiServiceTests
         using var client = CreateClient(_ => JsonResponse(new { }));
         var service = new Aoe4ApiService(client);
 
-        await Assert.ThrowsAsync<JsonException>(() => service.GetMatchHistoryAsync("1001", 50));
+        await Assert.ThrowsAsync<JsonException>(() => service.GetMatchHistoryAsync("1001", 50, TestContext.Current.CancellationToken));
     }
 
     // 场景：接口正常返回但玩家没有对局时，服务应返回空列表且不抛异常。
@@ -218,7 +218,7 @@ public class Aoe4ApiServiceTests
         });
         var service = new Aoe4ApiService(client);
 
-        var matches = await service.GetMatchHistoryAsync("1001", 50);
+        var matches = await service.GetMatchHistoryAsync("1001", 50, TestContext.Current.CancellationToken);
 
         Assert.Empty(matches);
     }
@@ -231,7 +231,7 @@ public class Aoe4ApiServiceTests
         using var client = CreateClient(_ => new HttpResponseMessage(status));
         var service = new Aoe4ApiService(client);
 
-        Assert.Null(await service.GetLastMatchAsync("1001"));
+        Assert.Null(await service.GetLastMatchAsync("1001", TestContext.Current.CancellationToken));
     }
 
     // 请求失败时覆盖层需要保留旧对局，只有明确无对局时才清空。
@@ -243,7 +243,7 @@ public class Aoe4ApiServiceTests
         using var client = CreateClient(_ => new HttpResponseMessage(status));
         var service = new Aoe4ApiService(client);
 
-        var error = await Assert.ThrowsAsync<HttpRequestException>(() => service.GetLastMatchAsync("1001"));
+        var error = await Assert.ThrowsAsync<HttpRequestException>(() => service.GetLastMatchAsync("1001", TestContext.Current.CancellationToken));
         Assert.Equal(status, error.StatusCode);
     }
 
@@ -253,7 +253,7 @@ public class Aoe4ApiServiceTests
         using var client = CreateClient(_ => JsonResponse(new { game_id = 1 }));
         var service = new Aoe4ApiService(client);
 
-        await Assert.ThrowsAsync<JsonException>(() => service.GetLastMatchAsync("1001"));
+        await Assert.ThrowsAsync<JsonException>(() => service.GetLastMatchAsync("1001", TestContext.Current.CancellationToken));
     }
 
     [Fact]
@@ -262,7 +262,7 @@ public class Aoe4ApiServiceTests
         using var client = CreateClient(_ => throw new OperationCanceledException());
         var service = new Aoe4ApiService(client);
 
-        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => service.GetLastMatchAsync("1001"));
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => service.GetLastMatchAsync("1001", TestContext.Current.CancellationToken));
     }
 
     // 场景：profileId 为空时直接返回 null，不发起请求。
@@ -273,7 +273,7 @@ public class Aoe4ApiServiceTests
         var service = new Aoe4ApiService(client);
 
         // 空 profileId 属于无效参数，服务应直接返回 null。
-        Assert.Null(await service.GetLastMatchAsync(string.Empty));
+        Assert.Null(await service.GetLastMatchAsync(string.Empty, TestContext.Current.CancellationToken));
     }
 
     // 场景：成功获取最近对局后，服务应调用 SyncActiveStats，
@@ -317,7 +317,7 @@ public class Aoe4ApiServiceTests
         });
         var service = new Aoe4ApiService(client);
 
-        var result = await service.GetLastMatchAsync("1001");
+        var result = await service.GetLastMatchAsync("1001", TestContext.Current.CancellationToken);
 
         // ActiveStats 应指向 rm_1v1 的 gold，而不是 rm_2v2 的 silver。
         Assert.NotNull(result);

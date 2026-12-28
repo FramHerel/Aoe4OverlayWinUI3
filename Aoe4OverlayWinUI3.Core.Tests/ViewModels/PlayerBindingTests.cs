@@ -114,7 +114,7 @@ public sealed class PlayerBindingTests : IDisposable
         var page = new GamesListViewModel(_api, _settings);
         var pending = page.LoadDataAsync();
         page.OnNavigatedFrom();
-        await pending.WaitAsync(TimeSpan.FromSeconds(3));
+        await pending.WaitAsync(TimeSpan.FromSeconds(3), TestContext.Current.CancellationToken);
         Assert.False(page.IsLoading);
         Assert.False(page.HasLoadError);
 
